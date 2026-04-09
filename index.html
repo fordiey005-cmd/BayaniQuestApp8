@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bayani Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold:#F4A800;--gold-light:#FFD166;--gold-dark:#C17D00;
+    --red:#C0392B;--red-dark:#922B21;
+    --bg-dark:#1A0A00;--bg-mid:#2C1A0A;--bg-card:#3D2410;--bg-card2:#4A2E18;
+    --text:#F5E6C8;--text-muted:#B89A72;--text-dim:#7A6245;
+    --green:#27AE60;--green-dark:#1E8449;
+    --blue:#2471A3;--blue-light:#5DADE2;
+    --radius:14px;--radius-sm:8px;--shadow:0 4px 24px rgba(0,0,0,0.5);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Nunito',sans-serif;background:var(--bg-dark);color:var(--text);min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 20% 20%,rgba(244,168,0,0.08) 0%,transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(192,57,43,0.08) 0%,transparent 50%),repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(244,168,0,0.015) 40px,rgba(244,168,0,0.015) 41px);pointer-events:none;}
+  .screen{display:none;min-height:100vh;}
+  .screen.active{display:flex;flex-direction:column;}
+  .topbar{position:relative;z-index:10;background:linear-gradient(135deg,var(--bg-mid) 0%,var(--bg-card) 100%);border-bottom:2px solid rgba(244,168,0,0.3);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 16px rgba(0,0,0,0.4);}
+  .topbar-title{font-family:'Cinzel',serif;font-size:20px;font-weight:900;color:var(--gold);letter-spacing:1px;text-shadow:0 0 20px rgba(244,168,0,0.4);}
+  .topbar-xp{background:rgba(244,168,0,0.15);border:1px solid rgba(244,168,0,0.4);border-radius:20px;padding:6px 14px;font-size:14px;font-weight:700;color:var(--gold-light);display:flex;align-items:center;gap:6px;}
+  .topbar-xp::before{content:'⚡';font-size:14px;}
+  .content{position:relative;z-index:1;flex:1;padding:20px;overflow-y:auto;padding-bottom:90px;}
+  .bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:linear-gradient(180deg,var(--bg-mid) 0%,var(--bg-dark) 100%);border-top:2px solid rgba(244,168,0,0.25);display:flex;padding:8px 0 12px;}
+  .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border:none;background:none;cursor:pointer;color:var(--text-dim);font-family:'Nunito',sans-serif;font-size:10px;font-weight:700;transition:color 0.2s;letter-spacing:0.3px;}
+  .nav-btn .nav-icon{font-size:20px;}
+  .nav-btn.active{color:var(--gold);}
+  .nav-btn:hover{color:var(--gold-light);}
+  .card{background:linear-gradient(135deg,var(--bg-card) 0%,var(--bg-card2) 100%);border:1px solid rgba(244,168,0,0.2);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow);}
+  .card-gold{border-color:rgba(244,168,0,0.5);background:linear-gradient(135deg,rgba(244,168,0,0.12) 0%,var(--bg-card) 100%);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border:none;border-radius:var(--radius-sm);font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;cursor:pointer;transition:all 0.18s;text-align:center;}
+  .btn-gold{background:linear-gradient(135deg,var(--gold) 0%,var(--gold-dark) 100%);color:var(--bg-dark);box-shadow:0 4px 14px rgba(244,168,0,0.4);}
+  .btn-gold:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(244,168,0,0.5);}
+  .btn-outline{background:transparent;border:2px solid rgba(244,168,0,0.4);color:var(--gold-light);}
+  .btn-outline:hover{border-color:var(--gold);background:rgba(244,168,0,0.1);}
+  .btn-blue{background:linear-gradient(135deg,var(--blue) 0%,#1A5276 100%);color:#fff;box-shadow:0 4px 14px rgba(36,113,163,0.4);}
+  .btn-full{width:100%;}
+  .btn-sm{padding:8px 16px;font-size:13px;}
+  .input-group{margin-bottom:16px;}
+  .input-group label{display:block;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.8px;}
+  .input-field{width:100%;background:rgba(0,0,0,0.3);border:1px solid rgba(244,168,0,0.3);border-radius:var(--radius-sm);padding:12px 16px;color:var(--text);font-family:'Nunito',sans-serif;font-size:15px;transition:border-color 0.2s;outline:none;}
+  .input-field:focus{border-color:var(--gold);}
+  .input-field::placeholder{color:var(--text-dim);}
+  .checkbox-row{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--text-muted);cursor:pointer;}
+  .checkbox-row input{width:16px;height:16px;accent-color:var(--gold);}
+  .section-title{font-family:'Cinzel',serif;font-size:13px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+  .section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(244,168,0,0.4) 0%,transparent 100%);}
+  .quarter-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px;}
+  .quarter-tab{padding:10px 8px;border:1px solid rgba(244,168,0,0.25);border-radius:var(--radius-sm);background:rgba(0,0,0,0.2);color:var(--text-muted);font-size:11px;font-weight:700;cursor:pointer;text-align:center;transition:all 0.2s;text-transform:uppercase;letter-spacing:0.5px;}
+  .quarter-tab.active{background:rgba(244,168,0,0.15);border-color:var(--gold);color:var(--gold-light);}
+  .mission-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .mission-tile{aspect-ratio:1;border-radius:var(--radius-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid;cursor:pointer;transition:all 0.2s;text-align:center;padding:8px;position:relative;overflow:hidden;}
+  .mission-tile.completed{background:rgba(39,174,96,0.15);border-color:var(--green);}
+  .mission-tile.available{background:rgba(244,168,0,0.1);border-color:var(--gold);animation:pulse-border 2s ease-in-out infinite;}
+  @keyframes pulse-border{0%,100%{border-color:var(--gold);box-shadow:0 0 0 0 rgba(244,168,0,0.3);}50%{border-color:var(--gold-light);box-shadow:0 0 0 4px rgba(244,168,0,0.1);}}
+  .mission-tile.locked{background:rgba(0,0,0,0.3);border-color:rgba(255,255,255,0.1);cursor:not-allowed;opacity:0.5;}
+  .mission-tile:hover:not(.locked){transform:scale(1.04);}
+  .mission-num{font-family:'Cinzel',serif;font-size:18px;font-weight:900;color:var(--gold);}
+  .mission-tile.completed .mission-num{color:var(--green);}
+  .mission-tile.locked .mission-num{color:var(--text-dim);}
+  .mission-type-tag{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);}
+  .mission-tile.completed .mission-type-tag{color:#6ECB90;}
+  .mission-tile.available .mission-type-tag{color:var(--gold-light);}
+  .xp-bar-wrap{background:rgba(0,0,0,0.3);border-radius:20px;height:10px;overflow:hidden;margin:8px 0;}
+  .xp-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold-dark),var(--gold-light));border-radius:20px;transition:width 0.6s ease;}
+  .badge-row{display:flex;gap:12px;flex-wrap:wrap;}
+  .badge{display:flex;flex-direction:column;align-items:center;gap:4px;width:70px;}
+  .badge-icon{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid;}
+  .badge-icon.earned{background:linear-gradient(135deg,rgba(244,168,0,0.2),rgba(244,168,0,0.05));border-color:var(--gold);box-shadow:0 0 16px rgba(244,168,0,0.3);}
+  .badge-icon.locked{background:rgba(0,0,0,0.3);border-color:rgba(255,255,255,0.1);filter:grayscale(1);opacity:0.4;}
+  .badge-name{font-size:9px;font-weight:700;text-align:center;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.3px;}
+  .daily-card{background:linear-gradient(135deg,rgba(36,113,163,0.2) 0%,rgba(93,173,226,0.08) 100%);border:1px solid rgba(93,173,226,0.4);border-radius:var(--radius);padding:16px;margin-bottom:14px;}
+  .daily-label{font-size:10px;font-weight:700;color:var(--blue-light);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+  .mission-header{background:linear-gradient(135deg,var(--bg-card) 0%,var(--bg-mid) 100%);border-bottom:2px solid rgba(244,168,0,0.2);padding:16px 20px;position:relative;z-index:10;}
+  .mission-tag{display:inline-block;background:rgba(244,168,0,0.15);border:1px solid rgba(244,168,0,0.4);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;}
+  .mission-title-big{font-family:'Cinzel',serif;font-size:17px;font-weight:700;color:var(--text);line-height:1.3;}
+  .scenario-box{background:rgba(0,0,0,0.25);border-left:3px solid var(--gold);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:14px 16px;font-size:14px;line-height:1.6;color:var(--text-muted);margin-bottom:16px;}
+  .question-label{font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;}
+  .journal-textarea{width:100%;background:rgba(0,0,0,0.3);border:1px solid rgba(244,168,0,0.3);border-radius:var(--radius-sm);padding:12px;color:var(--text);font-family:'Nunito',sans-serif;font-size:14px;line-height:1.6;resize:vertical;min-height:90px;outline:none;transition:border-color 0.2s;margin-bottom:14px;}
+  .journal-textarea:focus{border-color:var(--gold);}
+  .sort-columns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+  .sort-col{background:rgba(0,0,0,0.2);border:2px dashed rgba(244,168,0,0.3);border-radius:var(--radius-sm);padding:10px;min-height:120px;transition:border-color 0.2s,background 0.2s;}
+  .sort-col.drag-over{border-color:var(--gold);background:rgba(244,168,0,0.08);}
+  .sort-col-label{font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;text-align:center;}
+  .sort-card-item{background:var(--bg-card2);border:1px solid rgba(244,168,0,0.25);border-radius:6px;padding:8px 10px;font-size:12px;margin-bottom:6px;cursor:grab;transition:all 0.15s;user-select:none;}
+  .sort-card-item:hover{border-color:var(--gold);transform:translateY(-1px);}
+  .sort-bank{background:rgba(0,0,0,0.15);border:1px solid rgba(255,255,255,0.08);border-radius:var(--radius-sm);padding:10px;min-height:60px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;}
+  .timeline-slots{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+  .timeline-slot{display:flex;align-items:center;gap:10px;}
+  .timeline-num{font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--gold);width:24px;flex-shrink:0;text-align:center;}
+  .timeline-drop-zone{flex:1;background:rgba(0,0,0,0.2);border:2px dashed rgba(244,168,0,0.3);border-radius:var(--radius-sm);padding:8px 12px;min-height:42px;font-size:12px;color:var(--text-dim);transition:all 0.2s;display:flex;align-items:center;}
+  .timeline-drop-zone.drag-over{border-color:var(--gold);background:rgba(244,168,0,0.08);}
+  .timeline-drop-zone.filled{border-color:var(--green);color:var(--text);background:rgba(39,174,96,0.08);}
+  .connect-pairs{display:flex;gap:10px;margin-bottom:16px;}
+  .connect-col{flex:1;display:flex;flex-direction:column;gap:8px;}
+  .connect-item{background:var(--bg-card2);border:2px solid rgba(244,168,0,0.25);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;cursor:pointer;transition:all 0.2s;text-align:center;line-height:1.4;}
+  .connect-item:hover{border-color:var(--gold);}
+  .connect-item.selected{border-color:var(--gold);background:rgba(244,168,0,0.15);}
+  .connect-item.matched{border-color:var(--green);background:rgba(39,174,96,0.1);color:#6ECB90;}
+  .success-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.8);align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+  .success-overlay.show{display:flex;animation:fadeIn 0.3s ease;}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+  .success-card{background:linear-gradient(135deg,var(--bg-card) 0%,var(--bg-mid) 100%);border:2px solid var(--gold);border-radius:var(--radius);padding:32px 24px;text-align:center;max-width:320px;width:90%;box-shadow:0 0 40px rgba(244,168,0,0.3);}
+  .success-emoji{font-size:56px;margin-bottom:12px;}
+  .success-title{font-family:'Cinzel',serif;font-size:22px;font-weight:900;color:var(--gold);margin-bottom:8px;}
+  .success-xp{font-size:32px;font-weight:800;color:var(--gold-light);margin:12px 0;}
+  /* TEACHER */
+  .teacher-header{background:linear-gradient(135deg,#0D1B2A 0%,#1A3A5C 100%);border-bottom:2px solid rgba(93,173,226,0.3);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;}
+  .teacher-title{font-family:'Cinzel',serif;font-size:18px;font-weight:700;color:var(--blue-light);}
+  .teacher-content{background:#0D1B2A;flex:1;padding:20px;overflow-y:auto;padding-bottom:20px;}
+  .student-row{background:rgba(255,255,255,0.04);border:1px solid rgba(93,173,226,0.15);border-radius:var(--radius-sm);padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:background 0.2s;}
+  .student-row:hover{background:rgba(93,173,226,0.08);}
+  .student-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--blue) 0%,var(--blue-light) 100%);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;flex-shrink:0;}
+  .student-info{flex:1;}
+  .student-name{font-size:14px;font-weight:700;color:#E8F4FD;}
+  .student-meta{font-size:12px;color:#5D9EC4;margin-top:2px;}
+  .progress-mini{background:rgba(0,0,0,0.3);border-radius:10px;height:6px;width:80px;overflow:hidden;}
+  .progress-mini-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--blue-light));border-radius:10px;}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+  .stat-card{background:rgba(255,255,255,0.04);border:1px solid rgba(93,173,226,0.2);border-radius:var(--radius-sm);padding:14px;text-align:center;}
+  .stat-num{font-family:'Cinzel',serif;font-size:28px;font-weight:900;color:var(--blue-light);}
+  .stat-label{font-size:11px;font-weight:700;color:#5D9EC4;text-transform:uppercase;letter-spacing:0.5px;margin-top:4px;}
+  .code-box{background:rgba(0,0,0,0.4);border:2px solid rgba(93,173,226,0.4);border-radius:var(--radius-sm);padding:16px;text-align:center;margin-bottom:16px;}
+  .class-code-display{font-family:'Cinzel',serif;font-size:36px;font-weight:900;color:var(--blue-light);letter-spacing:8px;text-shadow:0 0 20px rgba(93,173,226,0.5);}
+  .code-label{font-size:11px;font-weight:700;color:#5D9EC4;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+  .journal-entry{background:rgba(0,0,0,0.2);border:1px solid rgba(244,168,0,0.15);border-left:3px solid var(--gold-dark);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:14px 16px;margin-bottom:10px;}
+  .journal-entry-title{font-size:13px;font-weight:700;color:var(--gold);margin-bottom:6px;}
+  .journal-entry-text{font-size:13px;line-height:1.6;color:var(--text-muted);}
+  .journal-entry-meta{font-size:11px;color:var(--text-dim);margin-top:8px;}
+  .profile-hero{text-align:center;padding:20px 0 10px;margin-bottom:8px;}
+  .profile-avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--gold-dark),var(--gold));display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:28px;font-weight:900;color:var(--bg-dark);margin:0 auto 12px;border:3px solid rgba(244,168,0,0.5);box-shadow:0 0 24px rgba(244,168,0,0.3);}
+  .map-item{background:rgba(0,0,0,0.2);border:1px solid rgba(244,168,0,0.15);border-radius:var(--radius-sm);padding:12px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:background 0.2s;margin-bottom:8px;}
+  .map-item:hover{background:rgba(244,168,0,0.06);}
+  .map-item-num{font-family:'Cinzel',serif;font-size:16px;font-weight:700;color:var(--gold);width:28px;text-align:center;flex-shrink:0;}
+  .map-item-info{flex:1;}
+  .map-item-title{font-size:13px;font-weight:700;color:var(--text);}
+  .map-item-meta{font-size:11px;color:var(--text-muted);margin-top:2px;}
+  .map-item-status{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;}
+  .map-item-status.done{background:rgba(39,174,96,0.15);color:var(--green);}
+  .map-item-status.open{background:rgba(244,168,0,0.15);color:var(--gold);}
+  .map-item-status.lock{background:rgba(255,255,255,0.05);color:var(--text-dim);}
+  .settings-item{background:rgba(0,0,0,0.2);border:1px solid rgba(244,168,0,0.1);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:background 0.2s;font-size:14px;font-weight:600;}
+  .settings-item:hover{background:rgba(244,168,0,0.05);}
+  .settings-item.danger{color:#E74C3C;border-color:rgba(231,76,60,0.2);}
+  .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--bg-card);border:1px solid var(--gold);border-radius:24px;padding:10px 20px;font-size:13px;font-weight:700;color:var(--gold-light);z-index:300;opacity:0;pointer-events:none;transition:opacity 0.3s;white-space:nowrap;}
+  .toast.show{opacity:1;}
+  #screen-login{background:linear-gradient(160deg,#1A0A00 0%,#2C1400 50%,#1A0A00 100%);align-items:center;justify-content:center;padding:20px;}
+  .login-logo{font-family:'Cinzel',serif;font-size:36px;font-weight:900;color:var(--gold);text-align:center;text-shadow:0 0 30px rgba(244,168,0,0.5);margin-bottom:4px;}
+  .login-sub{font-size:13px;color:var(--text-muted);text-align:center;margin-bottom:32px;font-style:italic;}
+  .login-box{width:100%;max-width:360px;background:linear-gradient(135deg,var(--bg-card) 0%,var(--bg-mid) 100%);border:1px solid rgba(244,168,0,0.3);border-radius:var(--radius);padding:28px 24px;box-shadow:var(--shadow);}
+  .role-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:24px;}
+  .role-tab{padding:10px;border:2px solid rgba(244,168,0,0.25);border-radius:var(--radius-sm);background:transparent;color:var(--text-muted);font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;cursor:pointer;text-align:center;transition:all 0.2s;}
+  .role-tab.active{background:rgba(244,168,0,0.15);border-color:var(--gold);color:var(--gold-light);}
+  .divider{height:1px;background:rgba(244,168,0,0.15);margin:16px 0;}
+  .pill{display:inline-block;background:rgba(244,168,0,0.12);border:1px solid rgba(244,168,0,0.3);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;color:var(--gold-light);text-transform:uppercase;letter-spacing:0.5px;}
+  .back-btn{background:none;border:none;color:var(--text-muted);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0;transition:color 0.2s;}
+  .back-btn:hover{color:var(--gold);}
+  .empty-state{text-align:center;padding:40px 20px;color:var(--text-dim);}
+  .empty-state .big{font-size:36px;margin-bottom:12px;}
+  .t-section{font-size:13px;font-weight:700;color:#5D9EC4;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;}
+  .no-students{text-align:center;padding:32px 16px;color:#5D9EC4;font-size:14px;}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     LOGIN
+══════════════════════════════ -->
+<div id="screen-login" class="screen active">
+  <div class="login-logo">⚔ BAYANI QUEST</div>
+  <p class="login-sub">Ikaw ang Tagasaliksik ng iyong komunidad</p>
+  <div class="login-box">
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="setRole('student',this)">🎒 Estudyante</button>
+      <button class="role-tab" onclick="setRole('teacher',this)">📋 Guro</button>
+    </div>
+    <!-- Student -->
+    <div id="student-login">
+      <div class="input-group">
+        <label>Iyong Pangalan</label>
+        <input type="text" class="input-field" id="student-name" placeholder="Hal. Juan dela Cruz">
+      </div>
+      <div class="input-group" id="code-group">
+        <label>Class Code (opsyonal)</label>
+        <input type="text" class="input-field" id="class-code-input" placeholder="Hal. BQ-4821" style="text-transform:uppercase;">
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="no-code-check" onchange="toggleCodeInput(this)">
+        Pumasok nang walang class code
+      </label>
+      <div style="margin-top:20px;">
+        <button class="btn btn-gold btn-full" onclick="loginStudent()">Pumasok bilang Estudyante →</button>
+      </div>
+    </div>
+    <!-- Teacher -->
+    <div id="teacher-login" style="display:none;">
+      <div class="input-group">
+        <label>Pangalan ng Guro</label>
+        <input type="text" class="input-field" id="teacher-name-input" placeholder="Hal. G. Santos">
+      </div>
+      <div class="input-group">
+        <label>Password (anumang value para sa demo)</label>
+        <input type="password" class="input-field" id="teacher-pass" placeholder="••••••••">
+      </div>
+      <div style="margin-top:20px;">
+        <button class="btn btn-blue btn-full" onclick="loginTeacher()">Pumasok bilang Guro →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     STUDENT DASHBOARD
+══════════════════════════════ -->
+<div id="screen-student" class="screen">
+  <div class="topbar">
+    <div class="topbar-title">⚔ BAYANI QUEST</div>
+    <div class="topbar-xp" id="xp-display">50 XP</div>
+  </div>
+
+  <!-- HOME -->
+  <div id="tab-home" class="content">
+    <div class="card card-gold" style="margin-bottom:16px;">
+      <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">ARALING PANLIPUNAN — GRADE 8</div>
+      <div style="font-family:'Cinzel',serif;font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px;">Ikaw ang Tagasaliksik</div>
+      <div style="font-size:13px;color:var(--text-muted);">Tuklasin ang kasaysayan, heograpiya, at lipunan sa pamamagitan ng tunay na mission.</div>
+    </div>
+
+    <div class="daily-card">
+      <div class="daily-label">📅 Daily Mission</div>
+      <div style="font-size:14px;font-weight:700;color:#E8F4FD;margin-bottom:8px;" id="daily-mission-title">Loading…</div>
+      <div style="font-size:12px;color:#5D9EC4;margin-bottom:12px;">+30 XP bonus kung matatapos ngayon</div>
+      <button class="btn btn-sm" style="background:rgba(93,173,226,0.2);border:1px solid rgba(93,173,226,0.5);color:var(--blue-light);font-family:Nunito,sans-serif;font-size:12px;font-weight:800;border-radius:6px;padding:7px 14px;cursor:pointer;" id="daily-mission-btn">Simulan →</button>
+    </div>
+
+    <div class="section-title">Pumili ng Quarter</div>
+    <div class="quarter-tabs">
+      <div class="quarter-tab active" onclick="selectQuarter('Q1',this)">Q1: Heograpiya at Sinaunang Kabihasnan</div>
+      <div class="quarter-tab" onclick="selectQuarter('Q2',this)">Q2: Klasiko at Transisyonal</div>
+      <div class="quarter-tab" onclick="selectQuarter('Q3',this)">Q3: Makabagong Daigdig</div>
+      <div class="quarter-tab" onclick="selectQuarter('Q4',this)">Q4: Kontemporanyong Daigdig</div>
+    </div>
+    <div class="section-title" id="mission-quarter-label">Q1 — Mga Mission</div>
+    <div class="mission-grid" id="mission-grid"></div>
+  </div>
+
+  <!-- MAP -->
+  <div id="tab-map" class="content" style="display:none;">
+    <div class="section-title">Mapa ng Lahat ng Mission</div>
+    <div id="map-list"></div>
+  </div>
+
+  <!-- JOURNAL -->
+  <div id="tab-journal" class="content" style="display:none;">
+    <div class="section-title">Aking Journal</div>
+    <div id="journal-list"></div>
+  </div>
+
+  <!-- PROFILE -->
+  <div id="tab-profile" class="content" style="display:none;">
+    <div class="profile-hero">
+      <div class="profile-avatar" id="profile-initial">J</div>
+      <div style="font-family:'Cinzel',serif;font-size:20px;font-weight:700;" id="profile-name-display">Juan</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-top:4px;" id="profile-class-display">Grade 8 · Walang Code</div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div style="font-size:13px;font-weight:700;color:var(--text-muted);">Kabuuang XP</div>
+        <div style="font-family:'Cinzel',serif;font-size:20px;font-weight:900;color:var(--gold);" id="profile-xp">50 XP</div>
+      </div>
+      <div class="xp-bar-wrap"><div class="xp-bar-fill" id="profile-xp-bar" style="width:2%"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--text-dim);"><span>0 XP</span><span>2500 XP</span></div>
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;">
+        <div style="text-align:center;flex:1;">
+          <div style="font-family:'Cinzel',serif;font-size:22px;font-weight:900;color:var(--gold);" id="missions-count">0</div>
+          <div style="font-size:11px;color:var(--text-muted);">Missions Tapos</div>
+        </div>
+        <div style="width:1px;background:rgba(244,168,0,0.15);"></div>
+        <div style="text-align:center;flex:1;">
+          <div style="font-family:'Cinzel',serif;font-size:22px;font-weight:900;color:var(--gold);" id="level-display">1</div>
+          <div style="font-size:11px;color:var(--text-muted);">Antas</div>
+        </div>
+        <div style="width:1px;background:rgba(244,168,0,0.15);"></div>
+        <div style="text-align:center;flex:1;">
+          <div style="font-family:'Cinzel',serif;font-size:22px;font-weight:900;color:var(--gold);" id="badges-count">0</div>
+          <div style="font-size:11px;color:var(--text-muted);">Badges</div>
+        </div>
+      </div>
+    </div>
+    <div class="section-title">Mga Badge</div>
+    <div class="card">
+      <div class="badge-row">
+        <div class="badge"><div class="badge-icon locked" id="badge-1">🔍</div><div class="badge-name">Tagasaliksik</div><div style="font-size:9px;color:var(--text-dim);">500 XP</div></div>
+        <div class="badge"><div class="badge-icon locked" id="badge-2">📊</div><div class="badge-name">Tagapanuri</div><div style="font-size:9px;color:var(--text-dim);">1000 XP</div></div>
+        <div class="badge"><div class="badge-icon locked" id="badge-3">🤝</div><div class="badge-name">Tagapaglahok</div><div style="font-size:9px;color:var(--text-dim);">1500 XP</div></div>
+        <div class="badge"><div class="badge-icon locked" id="badge-4">🌟</div><div class="badge-name">Tagapaglingkod</div><div style="font-size:9px;color:var(--text-dim);">2000 XP</div></div>
+        <div class="badge"><div class="badge-icon locked" id="badge-5">⚔️</div><div class="badge-name">Bayani</div><div style="font-size:9px;color:var(--text-dim);">2500 XP</div></div>
+      </div>
+    </div>
+    <div class="section-title" style="margin-top:8px;">Settings</div>
+    <div class="settings-item"><span>🔒</span> Privacy at Data</div>
+    <div class="settings-item"><span>⬇️</span> I-download ang aking data</div>
+    <div class="settings-item danger"><span>🗑️</span> I-delete ang aking account</div>
+    <div class="settings-item danger" onclick="logout()"><span>🚪</span> Mag-logout</div>
+  </div>
+
+  <nav class="bottomnav">
+    <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><span class="nav-icon">🏠</span>Home</button>
+    <button class="nav-btn" id="nav-map" onclick="switchTab('map')"><span class="nav-icon">🗺️</span>Mapa</button>
+    <button class="nav-btn" id="nav-journal" onclick="switchTab('journal')"><span class="nav-icon">📖</span>Journal</button>
+    <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')"><span class="nav-icon">👤</span>Profile</button>
+  </nav>
+</div>
+
+<!-- ══════════════════════════════
+     MISSION SCREEN
+══════════════════════════════ -->
+<div id="screen-mission" class="screen">
+  <div class="mission-header">
+    <button class="back-btn" onclick="goBack()">← Bumalik</button>
+    <div style="margin-top:10px;">
+      <div class="mission-tag" id="mission-tag">Tuklasin</div>
+      <div class="mission-title-big" id="mission-title-big">Mission Title</div>
+    </div>
+  </div>
+  <div class="content" id="mission-content-area"></div>
+</div>
+
+<!-- ══════════════════════════════
+     TEACHER DASHBOARD
+══════════════════════════════ -->
+<div id="screen-teacher" class="screen">
+  <div id="teacher-view-home" style="display:flex;flex-direction:column;min-height:100vh;">
+    <div class="teacher-header">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:#5D9EC4;text-transform:uppercase;letter-spacing:1px;">Dashboard ng Guro</div>
+        <div class="teacher-title" id="teacher-name-display">Guro</div>
+      </div>
+      <button class="btn btn-sm" style="background:transparent;border:1px solid rgba(231,76,60,0.5);color:#E74C3C;font-family:Nunito,sans-serif;font-size:13px;font-weight:800;border-radius:8px;padding:7px 14px;cursor:pointer;" onclick="logout()">Logout</button>
+    </div>
+    <div class="teacher-content">
+      <div class="code-box">
+        <div class="code-label">Class Code ng Inyong Klase</div>
+        <div class="class-code-display" id="teacher-code-display">BQ-0000</div>
+        <div style="font-size:12px;color:#5D9EC4;margin-top:8px;">Ibigay ito sa inyong mga estudyante</div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-num" id="stat-students">0</div><div class="stat-label">Mga Estudyante</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-missions">0</div><div class="stat-label">Missions Tapos</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-active">0</div><div class="stat-label">Nag-join ngayon</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-avg">0%</div><div class="stat-label">Avg. Progress</div></div>
+      </div>
+
+      <div class="t-section">Listahan ng Estudyante</div>
+      <div id="student-list-teacher">
+        <div class="no-students">Wala pang estudyante na nag-join.<br>Ibahagi ang class code sa itaas.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teacher: Student Journal View -->
+  <div id="teacher-view-journal" style="display:none;flex-direction:column;min-height:100vh;">
+    <div class="teacher-header">
+      <button class="back-btn" style="color:#5D9EC4;" onclick="closeStudentJournal()">← Bumalik</button>
+    </div>
+    <div class="teacher-content" style="flex:1;">
+      <div style="background:rgba(93,173,226,0.1);border:1px solid rgba(93,173,226,0.3);border-radius:var(--radius-sm);padding:12px 16px;margin-bottom:14px;font-size:14px;font-weight:700;color:var(--blue-light);" id="journal-student-name">Journal</div>
+      <div id="teacher-journal-entries"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="success-overlay" id="success-overlay">
+  <div class="success-card">
+    <div class="success-emoji">🎉</div>
+    <div class="success-title">Mission Kumpleto!</div>
+    <div style="font-size:14px;color:var(--text-muted);">Na-save na sa iyong journal</div>
+    <div class="success-xp" id="success-xp-amount">+100 XP</div>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:20px;" id="success-msg">Mahusay!</div>
+    <button class="btn btn-gold btn-full" onclick="closeSuccess()">Magpatuloy →</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+
+<!-- Firebase SDK is loaded via ES Module imports inside the script tag below -->
+<script type="module">
+// ═══════════════════════════════════════════════════════════════
+// FIREBASE CONFIGURATION
+// ---------------------------------------------------------------
+// STEP 1: Replace the values below with YOUR Firebase project's
+//         config keys. You will get these from the Firebase Console.
+//         (See SETUP_GUIDE.md for step-by-step instructions)
+// ═══════════════════════════════════════════════════════════════
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getDatabase,
+  ref,
+  set,
+  get,
+  update,
+  push,
+  onValue,
+  off
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey:            "PASTE_YOUR_API_KEY_HERE",
+  authDomain:        "PASTE_YOUR_AUTH_DOMAIN_HERE",
+  databaseURL:       "PASTE_YOUR_DATABASE_URL_HERE",
+  projectId:         "PASTE_YOUR_PROJECT_ID_HERE",
+  storageBucket:     "PASTE_YOUR_STORAGE_BUCKET_HERE",
+  messagingSenderId: "PASTE_YOUR_MESSAGING_SENDER_ID_HERE",
+  appId:             "PASTE_YOUR_APP_ID_HERE"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const db  = getDatabase(app);    // db is our real-time database handle
+
+// ═══════════════════════════════════════════════════════════════
+// DATABASE STRUCTURE (for your reference)
+// ---------------------------------------------------------------
+// /classes/{classCode}/
+//     teacherName  : "G. Santos"
+//     createdAt    : "2025-..."
+//     students/
+//         {studentId}/
+//             name              : "Juan"
+//             xp                : 150
+//             missionsCompleted : [ {id:1, quarter:"Q1"}, ... ]
+//             journalEntries    : [ {missionTitle, answers, ...}, ... ]
+//             joinedAt          : "2025-..."
+// ═══════════════════════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════════════════════
+// APP STATE  (in-memory, current session only)
+// ═══════════════════════════════════════════════════════════════
+let S = {
+  role:           'student',
+  studentId:      null,     // unique key inside Firebase for this student
+  classCode:      null,     // the BQ-XXXX code
+  currentMission: null,
+  currentQuarter: 'Q1',
+  studentData:    null,     // live copy of current student's Firebase data
+  teacherListener: null,    // holds the Firebase listener so we can detach it on logout
+};
+
+// ═══════════════════════════════════════════════════════════════
+// HELPER — show a loading spinner message inside the UI
+// ═══════════════════════════════════════════════════════════════
+function showLoading(msg) { showToast('⏳ ' + msg); }
+
+// ═══════════════════════════════════════════════════════════════
+// LOGIN — STUDENT
+// ═══════════════════════════════════════════════════════════════
+async function loginStudent() {
+  const name    = document.getElementById('student-name').value.trim() || 'Estudyante';
+  const rawCode = document.getElementById('class-code-input').value.trim().toUpperCase();
+  const noCode  = document.getElementById('no-code-check').checked;
+  const code    = noCode ? '' : rawCode;
+
+  // --- Validate class code against Firebase ---
+  if (code) {
+    showLoading('Sinisigurado ang class code…');
+    const classSnap = await get(ref(db, `classes/${code}`));
+    if (!classSnap.exists()) {
+      showToast('❌ Hindi nahanap ang class code na iyon. Subukang muli.');
+      return;
+    }
+  }
+
+  // --- Write new student record into Firebase ---
+  let studentId;
+
+  if (code) {
+    // push() creates a unique key under /classes/{code}/students/
+    const studentRef = push(ref(db, `classes/${code}/students`));
+    studentId = studentRef.key;
+
+    await set(studentRef, {
+      id:                studentId,
+      name:              name,
+      classCode:         code,
+      xp:                50,
+      missionsCompleted: [],
+      journalEntries:    [],
+      joinedAt:          new Date().toISOString()
+    });
+  } else {
+    // No class code — store under /solo_students/ so teacher can't see them
+    const soloRef = push(ref(db, 'solo_students'));
+    studentId = soloRef.key;
+
+    await set(soloRef, {
+      id:                studentId,
+      name:              name,
+      classCode:         '',
+      xp:                50,
+      missionsCompleted: [],
+      journalEntries:    [],
+      joinedAt:          new Date().toISOString()
+    });
+  }
+
+  S.studentId = studentId;
+  S.classCode = code;
+
+  // --- Listen for real-time updates to THIS student's data ---
+  // onValue fires immediately with the current data, then again on every change
+  const studentPath = code
+    ? `classes/${code}/students/${studentId}`
+    : `solo_students/${studentId}`;
+
+  onValue(ref(db, studentPath), (snap) => {
+    if (!snap.exists()) return;
+    S.studentData = snap.val();
+
+    // Keep the XP counter in the topbar updated in real time
+    document.getElementById('xp-display').textContent = (S.studentData.xp || 50) + ' XP';
+
+    // Refresh whichever tab is currently visible
+    if (S.currentTab === 'journal')  renderJournal();
+    if (S.currentTab === 'profile')  updateProfile();
+    if (S.currentTab === 'map')      renderMap();
+  });
+
+  // --- Update UI ---
+  document.getElementById('profile-name-display').textContent = name;
+  document.getElementById('profile-initial').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('profile-class-display').textContent = 'Grade 8 · ' + (code || 'Walang Code');
+  document.getElementById('xp-display').textContent = '50 XP';
+
+  // Set daily mission link
+  const daily = MISSIONS['Q1'][1];
+  document.getElementById('daily-mission-title').textContent = daily.type + ': ' + daily.title;
+  document.getElementById('daily-mission-btn').onclick = () => openMission(daily.id, 'Q1');
+
+  showScreen('screen-student');
+  renderMissionGrid('Q1');
+  renderMap();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// LOGIN — TEACHER
+// ═══════════════════════════════════════════════════════════════
+async function loginTeacher() {
+  const name = document.getElementById('teacher-name-input').value.trim() || 'Guro';
+
+  // Generate a unique class code
+  const code = 'BQ-' + Math.floor(1000 + Math.random() * 9000);
+
+  showLoading('Ginagawa ang iyong klase…');
+
+  // Write the class room into Firebase under /classes/{code}
+  await set(ref(db, `classes/${code}`), {
+    teacherName: name,
+    code:        code,
+    createdAt:   new Date().toISOString()
+    // students will be added here automatically as students join
+  });
+
+  S.classCode = code;
+  document.getElementById('teacher-name-display').textContent = name;
+  document.getElementById('teacher-code-display').textContent  = code;
+
+  showScreen('screen-teacher');
+  startTeacherListener(); // set up real-time listener for students
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TEACHER — Real-time listener
+// ---------------------------------------------------------------
+// onValue watches /classes/{code}/students/ and fires every time
+// a student joins, updates XP, or completes a mission.
+// The teacher dashboard re-renders automatically — no polling needed.
+// ═══════════════════════════════════════════════════════════════
+function startTeacherListener() {
+  const studentsRef = ref(db, `classes/${S.classCode}/students`);
+
+  // Save the listener reference so we can detach it on logout
+  S.teacherListener = onValue(studentsRef, (snap) => {
+    const students = [];
+    snap.forEach(childSnap => students.push(childSnap.val()));
+    renderTeacherDashboard(students);
+  });
+}
+
+function stopTeacherListener() {
+  if (S.teacherListener) {
+    // Detach the listener to avoid memory leaks / ghost updates after logout
+    off(ref(db, `classes/${S.classCode}/students`));
+    S.teacherListener = null;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TEACHER DASHBOARD RENDER
+// (called automatically every time Firebase data changes)
+// ═══════════════════════════════════════════════════════════════
+function renderTeacherDashboard(students = []) {
+  const totalMissions = students.reduce((sum, s) => sum + (s.missionsCompleted || []).length, 0);
+  const avgProgress   = students.length > 0
+    ? Math.round(students.reduce((sum, s) =>
+        sum + Math.min(100, ((s.missionsCompleted || []).length / 48) * 100), 0) / students.length)
+    : 0;
+
+  document.getElementById('stat-students').textContent = students.length;
+  document.getElementById('stat-missions').textContent = totalMissions;
+  document.getElementById('stat-active').textContent   = students.length;
+  document.getElementById('stat-avg').textContent      = avgProgress + '%';
+
+  const list = document.getElementById('student-list-teacher');
+  if (students.length === 0) {
+    list.innerHTML = '<div class="no-students">Wala pang estudyante na nag-join.<br>Ibahagi ang class code sa itaas.</div>';
+    return;
+  }
+
+  list.innerHTML = students.map(s => {
+    const progress = Math.min(100, Math.round(((s.missionsCompleted || []).length / 48) * 100));
+    const initial  = (s.name || '?').charAt(0).toUpperCase();
+    return `<div class="student-row" onclick="viewStudentJournal('${s.id}')">
+      <div class="student-avatar">${initial}</div>
+      <div class="student-info">
+        <div class="student-name">${s.name}</div>
+        <div class="student-meta">${s.xp || 50} XP · ${(s.missionsCompleted || []).length} missions tapos</div>
+      </div>
+      <div>
+        <div class="progress-mini"><div class="progress-mini-fill" style="width:${progress}%"></div></div>
+        <div style="font-size:10px;color:#5D9EC4;text-align:right;margin-top:3px;">${progress}%</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TEACHER — View one student's journal
+// ═══════════════════════════════════════════════════════════════
+async function viewStudentJournal(studentId) {
+  // Fetch the student's latest data from Firebase on demand
+  const snap    = await get(ref(db, `classes/${S.classCode}/students/${studentId}`));
+  if (!snap.exists()) return;
+  const student = snap.val();
+
+  document.getElementById('journal-student-name').textContent = 'Journal ni ' + student.name;
+
+  const entries   = student.journalEntries || [];
+  const container = document.getElementById('teacher-journal-entries');
+
+  if (entries.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="big">📖</div>Wala pang journal entries ang estudyanteng ito.</div>';
+  } else {
+    container.innerHTML = entries.map(e => `
+      <div class="journal-entry">
+        <div class="journal-entry-title">${e.missionTitle}</div>
+        ${(e.answers || []).filter(a => a.trim()).map((a, i) =>
+          `<div class="journal-entry-text" style="margin-bottom:6px;">
+             <strong style="color:var(--gold-dark);">Tanong ${i + 1}:</strong> ${a}
+           </div>`).join('')}
+        <div class="journal-entry-meta">✅ Nakumpleto · ${e.quarter} Mission ${e.id} · +${e.xp} XP</div>
+      </div>`).join('');
+  }
+
+  document.getElementById('teacher-view-home').style.display    = 'none';
+  document.getElementById('teacher-view-journal').style.display = 'flex';
+}
+
+function closeStudentJournal() {
+  document.getElementById('teacher-view-home').style.display    = 'flex';
+  document.getElementById('teacher-view-journal').style.display = 'none';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SUBMIT MISSION — writes to Firebase
+// ═══════════════════════════════════════════════════════════════
+async function submitMission() {
+  const m = S.currentMission;
+  if (!S.studentId) { showToast('Mag-login muna bilang estudyante.'); return; }
+
+  let answers = [];
+
+  if (m.interactionType === 'reflection') {
+    answers = (m.questions || []).map((_, i) => document.getElementById('ans-' + i)?.value || '');
+    if (!answers.some(a => a.trim().length > 3)) {
+      showToast('Sumulat muna ng sagot!');
+      return;
+    }
+  }
+
+  // Check if already completed (use local cached copy to avoid extra read)
+  const current     = S.studentData || { xp: 50, missionsCompleted: [], journalEntries: [] };
+  const alreadyDone = (current.missionsCompleted || []).find(x => x.id === m.id && x.quarter === m.quarter);
+  if (alreadyDone) {
+    showToast('Nakumpleto na ang mission na ito!');
+    showSuccessOverlay(m);
+    return;
+  }
+
+  const newXp               = (current.xp || 50) + m.xp;
+  const newMissionsCompleted = [...(current.missionsCompleted || []), { id: m.id, quarter: m.quarter }];
+  const newJournalEntries   = answers.length > 0
+    ? [...(current.journalEntries || []), {
+        missionTitle: `Mission ${m.id} — ${m.type}: ${m.title}`,
+        answers,
+        xp:      m.xp,
+        quarter: m.quarter,
+        id:      m.id
+      }]
+    : (current.journalEntries || []);
+
+  // Determine the path to this student in Firebase
+  const studentPath = S.classCode
+    ? `classes/${S.classCode}/students/${S.studentId}`
+    : `solo_students/${S.studentId}`;
+
+  // update() only overwrites the specified fields — safe for real-time sync
+  await update(ref(db, studentPath), {
+    xp:                newXp,
+    missionsCompleted: newMissionsCompleted,
+    journalEntries:    newJournalEntries
+  });
+
+  // Note: S.studentData will auto-update via the onValue listener we set at login
+
+  showSuccessOverlay(m);
+}
+
+function showSuccessOverlay(m) {
+  const msgs = ['Mahusay na trabaho, Tagasaliksik!', 'Patuloy kang lumago!', 'Kahusayan mo ay kapuri-puri!', 'Isang hakbang na mas malapit sa pagiging Bayani!'];
+  document.getElementById('success-xp-amount').textContent = '+' + m.xp + ' XP';
+  document.getElementById('success-msg').textContent       = msgs[Math.floor(Math.random() * msgs.length)];
+  document.getElementById('success-overlay').classList.add('show');
+}
+
+function closeSuccess() {
+  document.getElementById('success-overlay').classList.remove('show');
+  renderMissionGrid(S.currentQuarter);
+  renderMap();
+  updateProfile();
+  showScreen('screen-student');
+  switchTab('home');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// GET STUDENT DATA — returns in-memory cached copy (always fresh
+// because onValue keeps it updated)
+// ═══════════════════════════════════════════════════════════════
+function getStudentData() {
+  return S.studentData || { xp: 50, missionsCompleted: [], journalEntries: [] };
+}
+
+// ═══════════════════════════════════════════════════════════════
+// LOGOUT — clean up Firebase listeners before leaving
+// ═══════════════════════════════════════════════════════════════
+function logout() {
+  // Stop teacher listener if active
+  stopTeacherListener();
+
+  // Stop student listener if active
+  if (S.studentId && S.classCode) {
+    off(ref(db, `classes/${S.classCode}/students/${S.studentId}`));
+  } else if (S.studentId) {
+    off(ref(db, `solo_students/${S.studentId}`));
+  }
+
+  S = { role: 'student', studentId: null, classCode: null, currentMission: null, currentQuarter: 'Q1', studentData: null, teacherListener: null };
+  showScreen('screen-login');
+}
+
+const MISSIONS = {
+  Q1: [
+    {
+      id:1, type:'Tuklasin', xp:100,
+      title:'Ang Limang Tema ng Heograpiya sa Aking Komunidad',
+      lesson:'Heograpiyang Pisikal: Limang Tema ng Heograpiya',
+      scenario:'Ang limang tema ng heograpiya ay: Lokasyon, Lugar, Ugnayang Tao-Kapaligiran, Galaw, at Rehiyon. Ang mga temang ito ay ginagamit ng mga heograpikong pag-aralan ang anumang lugar sa mundo — kasama na ang inyong sariling komunidad.',
+      questions:['Ilapat ang limang tema ng heograpiya sa inyong sariling barangay o bayan. Para sa bawat tema, magbigay ng isang tiyak na halimbawa.','Alin sa limang tema ang pinakamahalaga para maunawaan ang inyong komunidad? Ipaliwanag ang inyong sagot.','Paano makakatulong ang pag-aaral ng heograpiya sa paglutas ng mga suliranin sa inyong lugar?'],
+      interactionType:'reflection'
+    },
+    {
+      id:2, type:'Suriin', xp:100,
+      title:'Topograpiya: Anyong Lupa at Anyong Tubig ng Pilipinas',
+      lesson:'Heograpiyang Pisikal: Topograpiya at Katangiang Pisikal',
+      scenario:'Ang Pilipinas ay binubuo ng higit 7,000 isla na may iba\'t ibang topograpiya — mataas na bundok, mababang kapatagan, mahabang baybayin, at maraming ilog at lawa.',
+      questions:null,
+      interactionType:'sort',
+      sortData:{
+        items:['Bundok Apo','Lawa ng Lanao','Bulkang Mayon','Ilog Cagayan','Kapatagang Sentral','Dagat Sulu'],
+        col1:'Anyong Lupa', col2:'Anyong Tubig',
+        answers:{'Bundok Apo':'Anyong Lupa','Lawa ng Lanao':'Anyong Tubig','Bulkang Mayon':'Anyong Lupa','Ilog Cagayan':'Anyong Tubig','Kapatagang Sentral':'Anyong Lupa','Dagat Sulu':'Anyong Tubig'}
+      }
+    },
+    {
+      id:3, type:'Gawin', xp:100,
+      title:'Sumulat: Ikaw ang Tagapagsalita ng Iyong Rehiyon',
+      lesson:'Heograpiyang Pantao: Natatanging Kultura ng mga Rehiyon',
+      scenario:'Ang Pilipinas ay nahahati sa iba\'t ibang rehiyon, bawat isa ay may sariling kultura, wika, relihiyon, at pagkakakilanlan. Ang pagkakakilanlan ng isang rehiyon ay nagmumula sa lahi, pangkat-etniko, wika, at relihiyon ng mga naninirahan dito.',
+      questions:['Ilarawan ang kultura ng inyong rehiyon — anong wika, tradisyon, at pagkain ang nagpapakilala dito?','Paano nagkakaiba ang inyong rehiyon mula sa ibang rehiyon ng Pilipinas? Magbigay ng tatlong pagkakaiba.','Ano ang isang kultura o tradisyon sa inyong rehiyon na nais mong ipagpatuloy sa susunod na henerasyon? Bakit?'],
+      interactionType:'reflection'
+    },
+    {
+      id:4, type:'Timeline', xp:100,
+      title:'Pagkakasunod ng mga Yugto ng Kultura sa Prehistoriko',
+      lesson:'Mga Yugto sa Pag-unlad ng Kultura sa Panahong Prehistoriko',
+      scenario:'Ang pamumuhay ng mga unang tao ay nagbago nang dahan-dahan sa loob ng libu-libong taon. Ilagay ang mga sumusunod na yugto sa tamang pagkakasunod.',
+      interactionType:'timeline',
+      timelineData:{
+        items:['Panahon ng Bakal — paggamit ng bakal para sa kasangkapan at sandata','Panahon ng Bato — paggamit ng bato bilang unang kasangkapan','Panahon ng Tanso — pagtuklas ng metal na tanso','Neolitiko — pagpapaaral ng halaman at pag-aalaga ng hayop'],
+        correct:['Panahon ng Bato — paggamit ng bato bilang unang kasangkapan','Neolitiko — pagpapaaral ng halaman at pag-aalaga ng hayop','Panahon ng Tanso — pagtuklas ng metal na tanso','Panahon ng Bakal — paggamit ng bakal para sa kasangkapan at sandata']
+      }
+    },
+    {
+      id:5, type:'Ipagtanggol', xp:100,
+      title:'Debate: Ang Heograpiya ba ang Nagtatakda ng Kapalaran ng Isang Bansa?',
+      lesson:'Kondisyong Heograpiko at Pamumuhay ng mga Unang Tao',
+      scenario:'May mga iskolar na nagsasabi na ang heograpiya ng isang lugar — ang klima, lupa, at lokasyon nito — ang pangunahing nagtatakda kung magiging makapangyarihan at maunlad ang isang lipunan. Ang iba naman ay nagsasabi na ang kakayahan at pagpapasya ng tao ang mas mahalaga.',
+      questions:['Pumili ng isang posisyon: Ang heograpiya ba o ang tao ang mas mahalaga sa pag-unlad ng isang lipunan?','Magbigay ng dalawang halimbawa mula sa kasaysayan o sa kasalukuyan na sumusuporta sa inyong posisyon.','Paano mo haharapin ang argumento ng kabilang panig?'],
+      interactionType:'reflection'
+    },
+    {
+      id:6, type:'Maging Sila', xp:100,
+      title:'Ikaw ang Unang Tao sa Daigdig: Pumili ng Tirahan',
+      lesson:'Pamumuhay ng mga Unang Tao sa Daigdig',
+      scenario:'Mga 10,000 taon na ang nakalipas. Ikaw ay isang pinuno ng isang maliit na grupo ng mga unang tao. Kailangan ninyong pumili ng lugar na tirahan — malapit sa ilog, sa baybayin ng dagat, sa kagubatan, o sa kabundukan. Bawat lugar ay may kalamangan at kahinaan.',
+      questions:['Saan ka pipili na maninirahan at bakit? Isaalang-alang ang pagkain, kaligtasan, at klima.','Anong mga panganib ang haharapin ng inyong grupo sa lugar na iyong pinili?','Paano nagbabago ang pamumuhay ng mga tao nang matuklasan nila ang agrikultura?'],
+      interactionType:'reflection'
+    },
+    {
+      id:7, type:'Tuklasin', xp:100,
+      title:'Klima at Yamang Likas: Pag-unawa sa Ating Kapaligiran',
+      lesson:'Katangiang Pisikal ng Daigdig: Klima at Yamang Likas',
+      scenario:'Ang klima ng isang lugar ay nakakaapekto sa mga yamang likas nito — ang uri ng halaman, hayop, at mineral na makikita doon. Ang Pilipinas, bilang tropikal na bansa, ay may mayamang biodiversity ngunit nahaharap din sa mga hamon tulad ng bagyo at pagbabago ng klima.',
+      questions:['Paano nakakaapekto ang klima ng Pilipinas sa uri ng yamang likas na mayroon tayo? Magbigay ng tatlong halimbawa.','Ano ang epekto ng pagbabago ng klima sa inyong komunidad? Naranasan mo na ba ito nang personal?','Bilang isang kabataan, ano ang maaari mong gawin para mapangalagan ang yamang likas ng inyong lugar?'],
+      interactionType:'reflection'
+    },
+    {
+      id:8, type:'Suriin', xp:100,
+      title:'Ang Tatlong Malalaking Sinaunang Kabihasnan',
+      lesson:'Pagsisimula ng mga Kabihasnan sa Daigdig',
+      scenario:'Tatlong mahahalagang sinaunang kabihasnan ang nagsilang pundasyon ng modernong mundo — ang Mesopotamia (Iraq), ang Sinaunang Ehipto, at ang Indus Valley (Pakistan/India). Bawat isa ay nag-develop ng sariling sistema ng pagsulat, pamahalaan, at kalakalan.',
+      questions:null,
+      interactionType:'connect',
+      connectData:{
+        left:['Mesopotamia','Sinaunang Ehipto','Indus Valley','Sinaunang Tsina'],
+        right:['Cuneiform — unang sistema ng pagsulat','Hieroglyphics at mga Piramide','Nakaplanong mga lungsod at drainage system','Oracle bones at Silk Road'],
+        pairs:{0:0,1:1,2:2,3:3}
+      }
+    },
+    {
+      id:9, type:'Gawin', xp:100,
+      title:'Community Problem Solver: Heograpiya at Suliranin sa Inyong Lugar',
+      lesson:'Ugnayang Tao-Kapaligiran',
+      scenario:'Ang relasyon ng tao at kapaligiran ay dalawang-daan — binabago ng tao ang kapaligiran, at binabago rin ng kapaligiran ang gawi ng tao. Maraming suliranin sa ating komunidad — baha, polusyon, deforestation — ay resulta ng hindi maingat na pakikipag-ugnayan sa kalikasan.',
+      questions:['Pumili ng isang suliranin sa kapaligiran sa inyong komunidad. Ilarawan ito nang detalyado.','Paano nag-ambag ang mga tao sa problemang ito? At paano nag-ambag ang kalikasan?','Kung ikaw ang mayor ng inyong bayan, anong tatlong hakbang ang iyong gagawin para malutas ang problemang ito?'],
+      interactionType:'reflection'
+    },
+    {
+      id:10, type:'Ipagtanggol', xp:100,
+      title:'Dapat ba Pangalagaan ang Katutubong Kultura sa Modernong Panahon?',
+      lesson:'Heograpiyang Pantao: Natatanging Kultura ng mga Rehiyon',
+      scenario:'Sa buong Pilipinas, maraming katutubong komunidad — Lumad, Aeta, Mangyan, at iba pa — ang nahaharap sa panganib na mawala ang kanilang wika at tradisyon dahil sa modernisasyon at globalisasyon. Ang ilan ay nagsasabing kailangan itong protektahan; ang iba naman ay nagsasabing natural lang ang pagbabago.',
+      questions:['Ano ang iyong posisyon? Dapat bang protektahan ang katutubong kultura kahit may gastos ito sa pag-unlad?','Magbigay ng dalawang konkretong paraan upang mapanatili ang katutubong kultura nang hindi pinipigilan ang modernisasyon.','Paano maaapektuhan ang inyong pag-unawa sa sarili bilang Pilipino kung mawawala ang mga katutubong wika at kultura?'],
+      interactionType:'reflection'
+    },
+    {
+      id:11, type:'Timeline', xp:100,
+      title:'Mahahalagang Pangyayari sa Sinaunang Kasaysayan ng Mundo',
+      lesson:'Kondisyong Heograpiko at Pagsisimula ng mga Kabihasnan',
+      scenario:'Ilagay ang mga sumusunod na mahahalagang pangyayari sa tamang pagkakasunod sa kasaysayan ng mundo.',
+      interactionType:'timeline',
+      timelineData:{
+        items:['Pagtatayo ng Dakilang Pader ng Tsina (~221 BCE)','Unang pagsulat sa Mesopotamia (~3200 BCE)','Pagtatayo ng mga Piramide sa Ehipto (~2560 BCE)','Simula ng Silk Road (~130 BCE)'],
+        correct:['Unang pagsulat sa Mesopotamia (~3200 BCE)','Pagtatayo ng mga Piramide sa Ehipto (~2560 BCE)','Pagtatayo ng Dakilang Pader ng Tsina (~221 BCE)','Simula ng Silk Road (~130 BCE)']
+      }
+    },
+    {
+      id:12, type:'Maging Sila', xp:100,
+      title:'Ikaw si Lapu-Lapu: Ang Desisyon sa Mactan',
+      lesson:'Pakikipagtunggali ng mga Sinaunang Lipunan',
+      scenario:'Abril 27, 1521. Ikaw si Lapu-Lapu, pinuno ng Mactan. Nalaman mo na si Ferdinand Magellan at ang kanyang mga sundalong Espanyol ay paparating upang pilitin ang inyong bayan na sumuko sa Hari ng Espanya. Maraming datu sa Cebu ay sumuko na. Kailangan mong magdesisyon ngayon.',
+      questions:['Bilang si Lapu-Lapu, ano ang iyong desisyon at ano ang mga dahilan mo? Isulat ito mula sa kanyang pananaw.','Anong mga kadahilanan — heograpiya, katapatan ng iyong mga tao, moralidad — ang pinag-isipan mo bago magdesisyon?','Ano ang itinuturo ng pagpili ni Lapu-Lapu sa atin tungkol sa dignidad at kalayaan?'],
+      interactionType:'reflection'
+    }
+  ],
+  Q2: [
+    {id:1,type:'Tuklasin',xp:100,title:'Athens vs Sparta: Dalawang Modelong Lipunan',lesson:'Kabihasnang Klasiko ng Greece',scenario:'Ang Athens at Sparta ay dalawang magkaibang city-state ng sinaunang Greece. Ang Athens ay kilala sa demokrasya, sining, at pilosopiya. Ang Sparta naman ay kilala sa disiplina, militar, at pagkakapantay-pantay ng kababaihan.',questions:['Ihambing ang Athens at Sparta — ano ang tatlong pangunahing pagkakaiba nila sa sistema ng pamahalaan, edukasyon, at papel ng babae?','Kung ikaw ay ipinanganak sa sinaunang Greece, saan ka mas gugustuhing mabuhay — Athens o Sparta? Ipaliwanag ang iyong sagot nang malalim.','Ano ang mga aral na maaari nating makuha mula sa Athens at Sparta para sa Pilipinas ngayon?'],interactionType:'reflection'},
+    {id:2,type:'Suriin',xp:100,title:'I-Sort: Kontribusyon ng Kabihasnang Klasiko',lesson:'Kontribusyon ng Kabihasnang Klasiko sa Daigdig',scenario:'Maraming ideya at inobasyon mula sa mga sinaunang kabihasnan ang patuloy na ginagamit natin ngayon.',questions:null,interactionType:'sort',sortData:{items:['Demokrasya','Gladiatorial games','Pilosopiya','Roman law','Olympic Games','Senate system'],col1:'Kontribusyon ng Greece',col2:'Kontribusyon ng Rome',answers:{'Demokrasya':'Kontribusyon ng Greece','Gladiatorial games':'Kontribusyon ng Rome','Pilosopiya':'Kontribusyon ng Greece','Roman law':'Kontribusyon ng Rome','Olympic Games':'Kontribusyon ng Greece','Senate system':'Kontribusyon ng Rome'}}},
+    {id:3,type:'Gawin',xp:100,title:'Sulatin: Liham mula sa isang Romano sa Pagbagsak ng Imperyo',lesson:'Kabihasnang Klasiko ng Rome',scenario:'Ang Imperyong Romano, na minsan ay pinakamalakas na kapangyarihan sa mundo, ay unti-unting bumagsak dahil sa iba\'t ibang dahilan — korupsyon, digmaang sibil, at pag-atake ng mga barbarong tribo. Noong 476 CE, opisyal na bumagsak ang Kanluraning Imperyong Romano.',questions:['Bilang isang Romano na nabubuhay sa huling araw ng imperyo, ano ang nararamdaman mo? Ilarawan ang iyong sitwasyon.','Sa palagay mo, ano ang pangunahing dahilan ng pagbagsak ng Roma? Ipaliwanag ang inyong pag-iisip.','Ano ang natutukuyan mo sa pagbagsak ng Roma na may kaugnayan sa mga pangyayari sa ating panahon ngayon?'],interactionType:'reflection'},
+    {id:4,type:'Timeline',xp:100,title:'Pagkakasunod ng Kabihasnang Romano',lesson:'Kabihasnang Klasiko ng Rome',scenario:'Ilagay ang mga sumusunod na mahahalagang pangyayari sa kasaysayan ng Rome sa tamang pagkakasunod.',interactionType:'timeline',timelineData:{items:['Pagbagsak ng Kanluraning Imperyong Romano (476 CE)','Pagtatatag ng Republika ng Roma (~509 BCE)','Pagiging unang Emperador ni Augustus Caesar (27 BCE)','Pagpatay kay Julius Caesar (44 BCE)'],correct:['Pagtatatag ng Republika ng Roma (~509 BCE)','Pagpatay kay Julius Caesar (44 BCE)','Pagiging unang Emperador ni Augustus Caesar (27 BCE)','Pagbagsak ng Kanluraning Imperyong Romano (476 CE)']}},
+    {id:5,type:'Ipagtanggol',xp:100,title:'Ang mga Krusada: Relihiyosong Digmaan o Politikal na Pakana?',lesson:'Ang Paglunsad ng mga Krusada',scenario:'Ang mga Krusada (1095–1291 CE) ay isang serye ng mga digmaang inilunsad ng Simbahang Katoliko upang muling makuha ang Banal na Lupa mula sa mga Muslim. Para sa ilan, ito ay isang tunay na relihiyosong misyon. Para sa iba, ito ay ginamit ng mga hari at papa para sa kapangyarihan at kayamanan.',questions:['Ano ang inyong pagsusuri — ang mga Krusada ba ay pangunahing relihiyoso o politikal? Ipaliwanag nang detalyado.','Ano ang mga epekto ng mga Krusada sa relasyon ng mga Kristiyano at Muslim hanggang sa kasalukuyan?','Makikita mo ba ang katulad na sitwasyon sa ating panahon ngayon? Ipaliwanag.'],interactionType:'reflection'},
+    {id:6,type:'Maging Sila',xp:100,title:'Ikaw ay isang Magsasaka sa Pyudal na Europa',lesson:'Buhay sa Europa noong Gitnang Panahon: Piyudalismo at Manoryalismo',scenario:'Ika-12 siglo. Ikaw ay isang magsasaka (serf) sa isang malaking manor sa Europa. Ikaw ay nakatali sa lupain ng iyong panginoon — hindi ka maaaring umalis nang walang pahintulot. Kailangan mong magbayad ng malaking bahagi ng iyong ani bilang buwis.',questions:['Ilarawan ang iyong pang-araw-araw na buhay bilang isang serf — trabaho, pagkain, pabahay, at kalayaan.','Paano mo mararamdaman ang pagkakaiba sa pagitan mo at ng iyong panginoon? Galit ka ba? O tanggap mo na ang iyong kalagayan?','Ano ang pagkakatulad ng sistemang pyudal sa mga kalagayan ng ilang manggagawa at magsasaka sa Pilipinas ngayon?'],interactionType:'reflection'},
+    {id:7,type:'Tuklasin',xp:100,title:'Mali at Songhai: Mga Dakilang Kaharian ng Africa',lesson:'Kabihasnang Klasiko sa Africa',scenario:'Ang Africa ay hindi lamang isang kontinente ng mga sinaunang kultura — ito rin ay tahanan ng mga makapangyarihang imperyo. Ang Imperyo ng Mali (circa 1235–1600 CE) at ang Imperyo ng Songhai (circa 1430–1591 CE) ay mga mayaman at advanced na kaharian na nag-control ng trans-Saharan trade routes.',questions:['Bakit mahalaga ang pag-aaral ng mga kaharian ng Africa na tulad ng Mali at Songhai? Ano ang itinutuwid nito sa ating kaalaman?','Paano naging makapangyarihan ang Mali at Songhai? Ano ang kanilang pinagmumulan ng yaman at kapangyarihan?','Ano ang nararamdaman mo na ang kasaysayan ng Africa ay hindi masyadong itinuro sa atin? Mahalaga ba ito?'],interactionType:'reflection'},
+    {id:8,type:'Suriin',xp:100,title:'I-Connect: Mga Kabihasnan at ang Kanilang Kontribusyon',lesson:'Kontribusyon ng Kabihasnang Klasiko sa Daigdig Noon at Ngayon',scenario:'Itugma ang bawat kabihasnan sa kontribusyon na pinakakilala-kilala sa kanila.',questions:null,interactionType:'connect',connectData:{left:['Greece','Rome','Mali','Aztec'],right:['Demokrasya at Pilosopiya','Legal na sistema at Arkitektura','Trans-Saharan na kalakalan at ginto','Kalendaryo at Advanced na agrikultura'],pairs:{0:0,1:1,2:2,3:3}}},
+    {id:9,type:'Gawin',xp:100,title:'Ang Simbahang Katoliko sa Gitnang Panahon: Kapangyarihan at Responsibilidad',lesson:'Paglakas ng Simbahang Katoliko bilang Institusyon',scenario:'Sa Gitnang Panahon, ang Simbahang Katoliko ay hindi lamang isang relihiyosong organisasyon — ito ay isa rin sa pinaka-makapangyarihang pulitikal at pang-ekonomiyang institusyon sa Europa. Ang Papa ay nagkaroon ng kapangyarihang hahigit pa sa mga hari.',questions:['Paano napapanatili ng Simbahan ang kapangyarihan nito sa Gitnang Panahon? Tukuyin ang tatlong paraan.','Ano ang palagay mo sa relasyon ng relihiyon at kapangyarihang pampulitika? Dapat ba silang hiwalay?','May katulad bang sitwasyon ang Pilipinas? Paano nakikita ang papel ng Simbahan sa ating pulitika ngayon?'],interactionType:'reflection'},
+    {id:10,type:'Ipagtanggol',xp:100,title:'Ang Piyudalismo: Masamang Sistema o Kinakailangan sa Panahon Nito?',lesson:'Buhay sa Europa noong Gitnang Panahon',scenario:'Ang sistema ng piyudalismo ay itinuturing ng marami bilang isang mapang-api at di-makatarungang sistema na nagbigay ng labis na kapangyarihan sa mga makapangyarihang tao at nagtaglay ng mga mahihirap sa kahirapan. Ngunit ang iba ay nagsasabi na ito ang pinaka-praktikal na paraan ng organisasyon ng lipunan sa panahon ng walang malakas na sentral na pamahalaan.',questions:['Ano ang inyong pagsusuri sa piyudalismo — isang kinakailangang sistema o isang mapang-aping kaayusan?','Ano ang mga pangunahing problema ng piyudalismo mula sa pananaw ng mga magsasaka?','Makikita mo ba ang mga elemento ng piyudalismo sa modernong lipunan? Saan?'],interactionType:'reflection'},
+    {id:11,type:'Timeline',xp:100,title:'Pagkakasunod sa Gitnang Panahon ng Europa',lesson:'Ang Daigdig sa Panahon ng Transisyon',scenario:'Ilagay ang mga sumusunod na mahahalagang pangyayari sa Gitnang Panahon sa tamang pagkakasunod.',interactionType:'timeline',timelineData:{items:['Pagtatapos ng mga Krusada (~1291 CE)','Unang Krusada inilunsad ni Papa Urban II (1095 CE)','Magna Carta — limitasyon ng kapangyarihan ng hari (1215 CE)','Black Death — salot na pumatay ng 1/3 ng Europa (1347 CE)'],correct:['Unang Krusada inilunsad ni Papa Urban II (1095 CE)','Magna Carta — limitasyon ng kapangyarihan ng hari (1215 CE)','Pagtatapos ng mga Krusada (~1291 CE)','Black Death — salot na pumatay ng 1/3 ng Europa (1347 CE)']}},
+    {id:12,type:'Maging Sila',xp:100,title:'Ikaw ay si Mansa Musa, Pinakamayamang Tao sa Kasaysayan',lesson:'Kabihasnang Klasiko sa Africa: Mali',scenario:'Noong 1324 CE, si Mansa Musa, ang Hari ng Mali, ay naglakbay mula West Africa patungong Mecca para sa Hajj. Kasama niya ang higit 60,000 tao at libu-libong kilo ng ginto. Ang kanyang paglalakbay ay nagdulot ng malaking epekto sa ekonomiya ng Egypt at Mediterranean.',questions:['Bilang si Mansa Musa, bakit mo pinili ang ganoong palabas na pagpapakita ng kayamanan sa iyong paglalakbay?','Paano mo gustong maalala ang imperyo ng Mali sa kasaysayan ng mundo?','Ano ang iyong mensahe sa mga Pilipino na madalas ay hindi pamilyar sa kasaysayan ng Africa?'],interactionType:'reflection'}
+  ],
+  Q3: [
+    {id:1,type:'Tuklasin',xp:100,title:'Ang Renaissance: Muling Pagsilang ng Kaalaman',lesson:'Pag-usbong at Kontribusyon ng Renaissance',scenario:'Ang Renaissance (ika-14 hanggang ika-17 siglo) ay isang panahon ng muling pagsilang ng interes sa sining, agham, at pilosopiya sa Europa. Ito ay nagsimula sa Italya at kumalat sa buong Europa. Ang mga dakilang personalidad tulad nina Leonardo da Vinci, Michelangelo, at Galileo ay produkto ng panahong ito.',questions:['Bakit tinatawag ang Renaissance na "muling pagsilang"? Ano ang ipinagsilang muli?','Paano nakaapekto ang Renaissance sa paraan ng pag-iisip ng mga Europeo tungkol sa tao, siyensiya, at relihiyon?','Mayroon ba tayong katulad na "Renaissance" sa Pilipinas? Kailan ito nangyari o kailangan ba itong mangyari?'],interactionType:'reflection'},
+    {id:2,type:'Suriin',xp:100,title:'I-Sort: Unang at Ikalawang Yugto ng Imperyalismo',lesson:'Unang at Ikalawang Yugto ng Imperyalismo at Kolonisasyon',scenario:'Ang imperyalismo ay nangyari sa dalawang pangunahing yugto. Ang bawat yugto ay may kanya-kanyang katangian, dahilan, at epekto.',questions:null,interactionType:'sort',sortData:{items:['Paghahanap ng bagong ruta ng kalakalan','Industriyal na rebolusyon bilang puwersa','Ika-15 hanggang ika-17 siglo','Ika-19 hanggang ika-20 siglo','Pagtuklas ng mga bagong lupain','Pangangailangan ng hilaw na materyales para sa pabrika'],col1:'Unang Yugto ng Imperyalismo',col2:'Ikalawang Yugto ng Imperyalismo',answers:{'Paghahanap ng bagong ruta ng kalakalan':'Unang Yugto ng Imperyalismo','Industriyal na rebolusyon bilang puwersa':'Ikalawang Yugto ng Imperyalismo','Ika-15 hanggang ika-17 siglo':'Unang Yugto ng Imperyalismo','Ika-19 hanggang ika-20 siglo':'Ikalawang Yugto ng Imperyalismo','Pagtuklas ng mga bagong lupain':'Unang Yugto ng Imperyalismo','Pangangailangan ng hilaw na materyales para sa pabrika':'Ikalawang Yugto ng Imperyalismo'}}},
+    {id:3,type:'Gawin',xp:100,title:'Ang Rebolusyong Industriyal at Iyong Pamilya',lesson:'Kaganapan at Epekto ng Rebolusyong Industriyal',scenario:'Ang Rebolusyong Industriyal (ika-18 hanggang ika-19 siglo) ay nagbago ng paraan ng pamumuhay at trabaho ng mga tao. Lumipat ang mga tao mula sa pagiging magsasaka patungo sa pagiging manggagawa sa pabrika. Nagbago ang lipunan nang ganap.',questions:['Kung nabuhay ka sa panahon ng Rebolusyong Industriyal bilang isang magsasakang naging manggagawa, paano nagbago ang iyong buhay? Ilarawan ang pagkakaiba.','Ano ang mga positibo at negatibong epekto ng Rebolusyong Industriyal sa mga ordinaryong tao?','Ano ang katulad na "rebolusyon" na nangyayari ngayon sa teknolohiya na maaaring magbago ng inyong kinabukasan?'],interactionType:'reflection'},
+    {id:4,type:'Timeline',xp:100,title:'Pagkakasunod ng mga Dakilang Rebolusyon',lesson:'Kaugnayan ng Rebolusyong Pangkaisipan sa Rebolusyong Pranses at Amerikano',scenario:'Ilagay ang mga sumusunod na mahahalagang rebolusyon sa tamang pagkakasunod.',interactionType:'timeline',timelineData:{items:['Rebolusyong Pranses — "Kalayaan, Pagkakapantay, Pagkakapatiran" (1789)','Rebolusyong Amerikano — Deklarasyon ng Kalayaan (1776)','Rebolusyong Pilipino — Katipunan (1896)','Rebolusyong Industriyal sa Inglatera (~1760)'],correct:['Rebolusyong Industriyal sa Inglatera (~1760)','Rebolusyong Amerikano — Deklarasyon ng Kalayaan (1776)','Rebolusyong Pranses — "Kalayaan, Pagkakapantay, Pagkakapatiran" (1789)','Rebolusyong Pilipino — Katipunan (1896)']}},
+    {id:5,type:'Ipagtanggol',xp:100,title:'Ang Kolonyalismo: Dinala ba Nito ng Mabuti o Masama sa Pilipinas?',lesson:'Dahilan at Epekto ng Unang Yugto ng Imperyalismo at Kolonisasyon',scenario:'Ang Pilipinas ay naging kolonya ng Espanya sa loob ng 333 taon at ng Amerika sa loob ng halos 50 taon. Ang ilan ay nagsasabi na ang kolonyalismo ay nagdala ng relihiyon, edukasyon, at modernong pamahalaan. Ang iba naman ay nagsasabi na ito ay nagdulot ng pang-aapi, pagkawala ng kultura, at kahirapan.',questions:['Ano ang inyong pagsusuri — ang kolonyalismo ba ay nagdulot ng mas maraming buti o mas maraming pinsala sa Pilipinas?','Magbigay ng tatlong positibo at tatlong negatibong epekto ng kolonyalismo sa Pilipinas.','Paano pa rin nakikita ang mga bakas ng kolonyalismo sa kulturang Pilipino ngayon?'],interactionType:'reflection'},
+    {id:6,type:'Maging Sila',xp:100,title:'Ikaw ay si Andres Bonifacio: Ang Desisyon ng Katipunan',lesson:'Pag-usbong ng Nasyonalismo sa Pilipinas',scenario:'Agosto 1896. Ikaw si Andres Bonifacio, tagapagtatag ng Katipunan. Nalaman ng mga Espanyol ang tungkol sa inyong lihim na samahan. May pagpipilian kang dalawa: magtago at maghintay ng mas mainam na oras, o simulan ang rebolusyon kaagad.',questions:['Bilang si Andres Bonifacio, ano ang iyong desisyon at bakit? Isulat ito mula sa kanyang pananaw.','Anong mga bagay ang iyong isinasaalang-alang — ang buhay ng iyong mga kasama, ang tagumpay ng rebolusyon, ang kinabukasan ng Pilipinas?','Ano ang nararamdaman mo habang binabasa ang desisyon ni Bonifacio sa kasaysayan? Tama ba siya?'],interactionType:'reflection'},
+    {id:7,type:'Tuklasin',xp:100,title:'Ang Enlightenment at ang Kapangyarihan ng Isip',lesson:'Kaganapan at Epekto ng Enlightenment',scenario:'Ang Enlightenment (ika-17 hanggang ika-18 siglo) ay isang kilusang intelektwal na nagtataguyod ng dahilan, agham, at indibidwal na karapatan bilang gabay sa lipunan — hindi tradisyon o relihiyon lamang. Ang mga ideya ng mga pilosopong tulad nina Locke, Rousseau, at Voltaire ay nagbago ng mundo.',questions:['Ano ang tatlong pangunahing ideya ng Enlightenment na mahalaga pa rin ngayon? Ipaliwanag ang bawat isa.','Paano nakaapekto ang mga ideya ng Enlightenment sa Rebolusyong Amerikano at Pranses?','Paano ka maaaring magsagawa ng iyong sariling "enlightenment" — paano mo mapapaunlad ang iyong kakayahang mag-isip nang kritikal?'],interactionType:'reflection'},
+    {id:8,type:'Suriin',xp:100,title:'I-Connect: Mga Rebolusyon at ang Kanilang Dahilan',lesson:'Kaugnayan ng mga Rebolusyon',scenario:'Itugma ang bawat rebolusyon sa pangunahing dahilan nito.',questions:null,interactionType:'connect',connectData:{left:['Rebolusyong Amerikano','Rebolusyong Pranses','Rebolusyong Pilipino','Rebolusyong Industriyal'],right:['Pang-aapi ng British at pagbubuwis nang walang representasyon','Kahirapan ng mamamayan at absolutong kapangyarihan ng hari','Kolonyalismo ng Espanya at pagnanasa sa kalayaan','Pagbabago mula sa agrikultura patungo sa industriya'],pairs:{0:0,1:1,2:2,3:3}}},
+    {id:9,type:'Gawin',xp:100,title:'Sulatan: Ikaw si Jose Rizal, Nagpapadala ng Mensahe sa Kabataan',lesson:'Pag-usbong ng Nasyonalismo',scenario:'Ang nasyonalismo ng Pilipinas ay higit na nabigyan ng inspirasyon ng mga akda ni Jose Rizal — ang Noli Me Tangere at El Filibusterismo. Ang mga librong ito ay nagpukaw ng damdaming makabayan sa mga Pilipino at nagbunsod sa rebolusyon.',questions:['Bilang si Jose Rizal, sumulat ng isang maikling mensahe sa kabataang Pilipino ng ika-21 siglo. Ano ang iyong sasabihin?','Ano sa palagay mo ang pinakamahalaga pang mensahe ng Noli Me Tangere para sa Pilipinas ngayon?','Ikaw ba ay isang Rizal sa iyong sariling paraan? Paano mo nagagamit ang iyong talento para sa iyong bansa?'],interactionType:'reflection'},
+    {id:10,type:'Ipagtanggol',xp:100,title:'Ang Merkantilismo: Makatarungan ba ang Sistemang Ito?',lesson:'Pag-usbong at Kontribusyon ng Merkantilismo',scenario:'Ang merkantilismo ay isang sistemang pang-ekonomiya kung saan ang layunin ng isang bansa ay magkolekta ng mas maraming ginto at pilak kaysa sa ibang bansa. Ginagawa ito sa pamamagitan ng pag-export ng marami at pag-import ng kaunti, at sa pamamagitan ng pagkontrol ng mga kolonya.',questions:['Sa palagay mo, ang merkantilismo ba ay makatarungan para sa lahat ng kasangkot — ang kolonyadong bansa at ang kolonya?','Ano ang epekto ng merkantilismo sa mga kolonyang katulad ng Pilipinas?','Mayroon bang katulad ng merkantilismo sa modernong pandaigdigang kalakalan ngayon? Ipaliwanag.'],interactionType:'reflection'},
+    {id:11,type:'Timeline',xp:100,title:'Pagkakasunod ng Nasyonalismo sa Pilipinas',lesson:'Pag-usbong ng Nasyonalismo sa Pilipinas',scenario:'Ilagay ang mga sumusunod na mahahalagang pangyayari sa kasaysayan ng nasyonalismong Pilipino sa tamang pagkakasunod.',interactionType:'timeline',timelineData:{items:['Pagsulat ni Rizal ng Noli Me Tangere (1887)','Pagsasakatuparan ng EDSA People Power Revolution (1986)','Pagtatag ng Katipunan ni Bonifacio (1892)','Proklamasyon ng Kalayaan ng Pilipinas (1898)'],correct:['Pagsulat ni Rizal ng Noli Me Tangere (1887)','Pagtatag ng Katipunan ni Bonifacio (1892)','Proklamasyon ng Kalayaan ng Pilipinas (1898)','Pagsasakatuparan ng EDSA People Power Revolution (1986)']}},
+    {id:12,type:'Maging Sila',xp:100,title:'Ikaw ay Isang Manggagawa sa Panahon ng Rebolusyong Industriyal',lesson:'Kaganapan at Epekto ng Rebolusyong Industriyal',scenario:'1850, Manchester, Inglatera. Ikaw ay isang dating magsasaka na ngayon ay nagtatrabaho sa isang malaking pabrika ng tela. 14 na oras ka nagtatrabaho araw-araw, 6 na araw sa isang linggo. Mapanganib ang trabaho, mababa ang sahod, at nakakaapekto sa kalusugan.',questions:['Ilarawan ang iyong buhay bilang manggagawa sa pabrika — trabaho, pamilya, kalusugan, at pag-asa.','Sasali ka ba sa kilusang paggawa (labor movement) na nagtataguyod ng mas maikling oras ng trabaho at mas mataas na sahod, kahit may panganib na malagot ang trabaho?','Ano ang pagkakatulad ng sitwasyon ng mga manggagawa sa ika-19 siglo at ng mga manggagawa sa Pilipinas ngayon?'],interactionType:'reflection'}
+  ],
+  Q4: [
+    {id:1,type:'Tuklasin',xp:100,title:'Ang Unang Digmaang Pandaigdig: Paano Nagsimula ang Lahat?',lesson:'Mga Dahilang nagbigay-daan sa Unang Digmaang Pandaigdig',scenario:'Ang Unang Digmaang Pandaigdig (1914–1918) ay nagsimula sa pagpatay kay Archduke Franz Ferdinand ng Austria-Hungary sa Sarajevo, Bosnia. Ngunit ang tunay na mga dahilan ay mas malalim — nasyonalismo, imperyalismo, militarismo, at mga alyansa.',questions:['Ipaliwanag ang konsepto ng MAIN (Militarism, Alliances, Imperialism, Nationalism) bilang mga dahilan ng WWI. Magbigay ng isang halimbawa para sa bawat isa.','Paano isang pagpatay sa isang tao ay nagbunsod ng isang digmaang kinasangkutan ng halos lahat ng malalaking bansa sa mundo?','Maaari bang maiwasan ang Unang Digmaang Pandaigdig? Kung oo, paano?'],interactionType:'reflection'},
+    {id:2,type:'Suriin',xp:100,title:'I-Sort: Dahilan at Epekto ng Digmaang Pandaigdig',lesson:'Epekto ng Unang Digmaang Pandaigdig',scenario:'Suriin ang mga sumusunod na pangyayari at tukuyin kung ito ay dahilan o epekto ng Unang Digmaang Pandaigdig.',questions:null,interactionType:'sort',sortData:{items:['Matinding nasyonalismo sa Europa','Pagbuo ng League of Nations','Sobrang militarismo ng mga bansa','Pagbagsak ng Imperyong Austro-Hungaryano','Lumpuhang sistema ng mga alyansa','Rebolusyong Ruso at pag-usbong ng komunismo'],col1:'Dahilan ng WWI',col2:'Epekto ng WWI',answers:{'Matinding nasyonalismo sa Europa':'Dahilan ng WWI','Pagbuo ng League of Nations':'Epekto ng WWI','Sobrang militarismo ng mga bansa':'Dahilan ng WWI','Pagbagsak ng Imperyong Austro-Hungaryano':'Epekto ng WWI','Lumpuhang sistema ng mga alyansa':'Dahilan ng WWI','Rebolusyong Ruso at pag-usbong ng komunismo':'Epekto ng WWI'}}},
+    {id:3,type:'Gawin',xp:100,title:'Sulatan: Liham ng Isang Sundalo sa Unang Digmaang Pandaigdig',lesson:'Mahahalagang Pangyayari sa Unang Digmaang Pandaigdig',scenario:'Hulyo 1917. Ikaw ay isang 19-taong-gulang na sundalo sa mga trinsera ng Pransya. Malamig, maputik, at mapanganib ang paligid. Nakakita ka ng mga kasamahan na namatay. Sumusulat ka ng liham sa iyong ina sa Pilipinas (bilang miyembro ng mga "Philippine Scouts").',questions:['Isulat ang liham na ito — ano ang iyong nakikita, nararamdaman, at iniisip sa digmaan?','Ano ang dahilan kung bakit ka nandito? Naniniwala ka ba sa digmaang ito?','Ano ang iyong pangarap pagkatapos ng digmaan — kung makakabalik ka sa iyong bayan?'],interactionType:'reflection'},
+    {id:4,type:'Timeline',xp:100,title:'Pagkakasunod ng mga Digmaang Pandaigdig',lesson:'Unang at Ikalawang Digmaang Pandaigdig',scenario:'Ilagay ang mga sumusunod na mahahalagang pangyayari sa tamang pagkakasunod.',interactionType:'timeline',timelineData:{items:['Pagbagsak ng Berlin Wall (1989)','Simula ng Unang Digmaang Pandaigdig (1914)','Pagsalakay ng Japan sa Pearl Harbor (1941)','Pagtatapos ng Ikalawang Digmaang Pandaigdig (1945)'],correct:['Simula ng Unang Digmaang Pandaigdig (1914)','Pagsalakay ng Japan sa Pearl Harbor (1941)','Pagtatapos ng Ikalawang Digmaang Pandaigdig (1945)','Pagbagsak ng Berlin Wall (1989)']}},
+    {id:5,type:'Ipagtanggol',xp:100,title:'Dapat ba Gumamit ng Atomic Bomb ang Amerika laban sa Japan?',lesson:'Mahahalagang Pangyayari sa Ikalawang Digmaang Pandaigdig',scenario:'Agosto 6 at 9, 1945. Ibinagsak ng Amerika ang mga atomic bomb sa Hiroshima at Nagasaki, Japan. Higit 200,000 tao ang namatay, karamihan ay sibilyan. Sinabi ng Amerika na kinailangan ito para mapabilis ang pagtatapos ng digmaan at maiwasan ang mas maraming pagkamatay sa isang land invasion.',questions:['Ano ang inyong posisyon — tama ba ang desisyon ng Amerika na gumamit ng atomic bomb?','Mula sa pananaw ng etika at makataong batas ng digmaan, paano mo susuriin ang pagkilos na ito?','Ano ang epekto ng paggamit ng atomic bomb sa pandaigdigang pulitika at takot sa nuclear war hanggang ngayon?'],interactionType:'reflection'},
+    {id:6,type:'Maging Sila',xp:100,title:'Ikaw ay Isang Pilipino sa Panahon ng Ikalawang Digmaang Pandaigdig',lesson:'Pilipinas sa Ikalawang Digmaang Pandaigdig',scenario:'Disyembre 1941. Sinalakay ng Japan ang Pilipinas. Ikaw ay isang 20-taong-gulang na Pilipino sa Maynila. Mayroon kang tatlong pagpipilian: makiisa sa mga gerilya laban sa Japan, makiisa sa kolaboradong pamahalaan ng Japan, o manatiling tahimik at pangalagaan ang iyong pamilya.',questions:['Anong pagpipilian ang iyong gagawin at bakit? Isulat ito nang malalim — isinasaalang-alang ang iyong pamilya, prinsipyo, at kaligtasan.','Paano mo titingnan ang mga Pilipinong nakiisa sa Japan? Traydor sila o may mabuting dahilan?','Ano ang matutukan mo sa kasaysayan ng pananakop ng Japan sa Pilipinas na hindi mo nalalaman noon?'],interactionType:'reflection'},
+    {id:7,type:'Tuklasin',xp:100,title:'Ang Cold War: Digmaan nang Walang Tunay na Labanan',lesson:'Mga Ideolohiya at Cold War',scenario:'Pagkatapos ng Ikalawang Digmaang Pandaigdig, nag-umpisa ang bagong uri ng konliktong tinatawag na Cold War sa pagitan ng Amerika (kapitalismo at demokrasya) at ng Soviet Union (komunismo). Ito ay hindi isang tunay na digmaang may laban, kundi isang patuloy na kompetisyon sa kapangyarihan, teknolohiya, at impluwensiya.',questions:['Bakit tinawag na "Cold War" ang salungatan sa pagitan ng Amerika at Soviet Union?','Paano nakaapekto ang Cold War sa mga bansang katulad ng Pilipinas na nasa gitna ng dalawang kapangyarihan?','Tinatapos na ba ang Cold War ngayon, o may bagong uri nito na nangyayari sa kasalukuyan?'],interactionType:'reflection'},
+    {id:8,type:'Suriin',xp:100,title:'I-Connect: Mga Pandaigdigang Organisasyon at ang Kanilang Layunin',lesson:'Mga Pandaigdigang Organisasyon at Pangkat',scenario:'Itugma ang bawat pandaigdigang organisasyon sa pangunahing layunin nito.',questions:null,interactionType:'connect',connectData:{left:['United Nations (UN)','World Health Organization (WHO)','International Monetary Fund (IMF)','ASEAN'],right:['Kapayapaan at seguridad ng mundo','Kalusugan at pandaigdigang sakit','Pandaigdigang ekonomiya at pautang','Kooperasyon ng mga bansa sa Timog-Silangang Asya'],pairs:{0:0,1:1,2:2,3:3}}},
+    {id:9,type:'Gawin',xp:100,title:'Ikaw ang Kinatawan ng Pilipinas sa United Nations',lesson:'Pagsisikap ng mga Bansa na Makamit ang Kapayapaan',scenario:'Ikaw ay nahalal bilang kinatawan ng Pilipinas sa United Nations General Assembly. May talumpati kang bibigyan tungkol sa isang pandaigdigang suliranin na nakakaapekto sa Pilipinas — maging ito man ay climate change, panghihimasok sa West Philippine Sea, kahirapan, o iba pa.',questions:['Piliin ang isang pandaigdigang suliranin at isulat ang pangunahing punto ng iyong talumpati sa UN. Ano ang iyong tutukuyin at hihilingin?','Paano mo ipapaliwanag sa mundo kung paano nakakaapekto ang problemang ito sa Pilipinas nang partikular?','Ano ang iyong konkretong panukala na itatanggap ng lahat ng miyembro ng UN?'],interactionType:'reflection'},
+    {id:10,type:'Ipagtanggol',xp:100,title:'Ang Globalisasyon: Tumutulong ba Ito sa Pilipinas o Nagsasamantala?',lesson:'Kontemporanyong Daigdig at mga Hamon',scenario:'Ang globalisasyon ay ang proseso ng pagiging mas magkakaugnay ng mga bansa sa pamamagitan ng kalakalan, teknolohiya, at kultura. Para sa ilan, ito ay nagdadala ng pag-unlad at trabaho. Para sa iba, ito ay nagpapahina ng lokal na industriya at kultura.',questions:['Sa palagay mo, ang globalisasyon ba ay mas nakakatulong o mas nakakapinsala sa mga bansang katulad ng Pilipinas?','Magbigay ng tatlong tiyak na halimbawa kung paano nakakaapekto ang globalisasyon sa pang-araw-araw na buhay ng mga Pilipino.','Ano ang maaaring gawin ng pamahalaan at ng mga kabataan upang mapakinabangan ang globalisasyon nang hindi nawawala ang sariling kultura?'],interactionType:'reflection'},
+    {id:11,type:'Timeline',xp:100,title:'Pagkakasunod ng mga Kaganapan sa Kontemporanyong Panahon',lesson:'Kontemporanyong Daigdig',scenario:'Ilagay ang mga sumusunod na mahahalagang kaganapan sa kasaysayan ng kontemporaryong mundo sa tamang pagkakasunod.',interactionType:'timeline',timelineData:{items:['Pagtatatag ng United Nations (1945)','Pagbagsak ng Soviet Union (1991)','September 11 terrorist attacks (2001)','COVID-19 pandemic (2020)'],correct:['Pagtatatag ng United Nations (1945)','Pagbagsak ng Soviet Union (1991)','September 11 terrorist attacks (2001)','COVID-19 pandemic (2020)']}},
+    {id:12,type:'Maging Sila',xp:100,title:'Ikaw ang Punong-Ministro ng Mundo: Paano Maabot ang Kapayapaan?',lesson:'Pandaigdigang Kapayapaan, Pagkakaisa, at Kaunlaran',scenario:'Isipin na ikaw ang pinuno ng isang pandaigdigang organisasyon na may kapangyarihang tumulong sa mga pinaka-mapanganib na sitwasyon sa mundo — giyera, kahirapan, pagbabago ng klima. Mayroon kang limitadong mapagkukunan at kailangan mong magdesisyon.',questions:['Sa tatlong pangunahing problema ng mundo — digmaan, kahirapan, at pagbabago ng klima — saan mo uunahin ang iyong mga mapagkukunan at bakit?','Ano ang iyong konkretong plano para matugunan ang problemang pinili mo? Magbigay ng tatlong hakbang.','Bilang isang kabataang Pilipino, ano ang iyong nais na kontribusyon sa pagkamit ng pandaigdigang kapayapaan at kaunlaran?'],interactionType:'reflection'}
+  ]
+};
+
+const TYPE_ICONS = {Tuklasin:'🔍',Suriin:'📊',Gawin:'✏️',Ipagtanggol:'⚔️','Maging Sila':'🎭',Timeline:'📅'};
+
+// ══════════════════════════════
+// LOGIN
+// ══════════════════════════════
+function setRole(role, btn) {
+  S.role = role;
+  document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('student-login').style.display = role==='student' ? 'block' : 'none';
+  document.getElementById('teacher-login').style.display = role==='teacher' ? 'block' : 'none';
+}
+
+function toggleCodeInput(cb) {
+  const inp = document.getElementById('class-code-input');
+  inp.disabled = cb.checked;
+  if (cb.checked) inp.value = '';
+}
+
+function loginStudent() {
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => { s.classList.remove('active'); s.style.display=''; });
+  const el = document.getElementById(id);
+  el.classList.add('active');
+}
+
+function logout() {
+  S = { role:'student', studentId:null, teacherCode:null, currentMission:null, currentQuarter:'Q1' };
+  showScreen('screen-login');
+}
+
+function goBack() {
+  showScreen('screen-student');
+}
+
+// ══════════════════════════════
+// TABS
+// ══════════════════════════════
+function switchTab(tab) {
+  ['home','map','journal','profile'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t===tab ? 'block' : 'none';
+    document.getElementById('nav-'+t).classList.toggle('active', t===tab);
+  });
+  S.currentTab = tab;
+  if (tab==='journal') renderJournal();
+  if (tab==='profile') updateProfile();
+}
+
+// ══════════════════════════════
+// MISSION GRID
+// ══════════════════════════════
+function getStudentData() {
+  if (!S.studentId) return { xp:50, missionsCompleted:[], journalEntries:[] };
+  const store = getStore();
+  return store.students[S.studentId] || { xp:50, missionsCompleted:[], journalEntries:[] };
+}
+
+function selectQuarter(q, el) {
+  S.currentQuarter = q;
+  document.querySelectorAll('.quarter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('mission-quarter-label').textContent = q + ' — Mga Mission';
+  renderMissionGrid(q);
+}
+
+function renderMissionGrid(q) {
+  const missions = MISSIONS[q];
+  const student = getStudentData();
+  const completed = student.missionsCompleted.filter(m => m.quarter === q).map(m => m.id);
+  const maxUnlocked = completed.length > 0 ? Math.max(...completed) + 1 : 1;
+
+  document.getElementById('mission-grid').innerHTML = missions.map(m => {
+    const isDone = completed.includes(m.id);
+    const isOpen = m.id === maxUnlocked;
+    const isLocked = !isDone && !isOpen;
+    const cls = isDone ? 'completed' : isOpen ? 'available' : 'locked';
+    return `<div class="mission-tile ${cls}" ${isLocked ? '' : `onclick="openMission(${m.id},'${q}')"`}>
+      ${isLocked
+        ? `<span style="font-size:18px;">🔒</span><div class="mission-type-tag">${m.id}</div>`
+        : `<div class="mission-num">${isDone ? '✓' : m.id}</div>
+           <div class="mission-type-tag">${TYPE_ICONS[m.type]||''} ${m.type}</div>`}
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════
+// MAP
+// ══════════════════════════════
+function renderMap() {
+  const student = getStudentData();
+  const list = document.getElementById('map-list');
+  let html = '';
+  ['Q1','Q2','Q3','Q4'].forEach(q => {
+    const completed = student.missionsCompleted.filter(m=>m.quarter===q).map(m=>m.id);
+    const maxUnlocked = completed.length>0 ? Math.max(...completed)+1 : 1;
+    html += `<div style="font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin:16px 0 8px;display:flex;align-items:center;gap:8px;">${q}<span style="flex:1;height:1px;background:rgba(244,168,0,0.2);display:block;"></span></div>`;
+    MISSIONS[q].forEach(m => {
+      const isDone = completed.includes(m.id);
+      const isOpen = m.id===maxUnlocked;
+      const isLocked = !isDone && !isOpen;
+      const status = isDone?'done':isOpen?'open':'lock';
+      const statusTxt = isDone?'✓ Tapos':isOpen?'Bukas':'🔒';
+      html += `<div class="map-item" onclick="${isLocked?'':` openMission(${m.id},'${q}')`}" style="${isLocked?'opacity:0.5;cursor:not-allowed;':''}">
+        <div class="map-item-num">${TYPE_ICONS[m.type]||m.id}</div>
+        <div class="map-item-info">
+          <div class="map-item-title">${m.title}</div>
+          <div class="map-item-meta">${q} · ${m.type} · ${m.xp} XP</div>
+        </div>
+        <div class="map-item-status ${status}">${statusTxt}</div>
+      </div>`;
+    });
+  });
+  list.innerHTML = html;
+}
+
+// ══════════════════════════════
+// OPEN MISSION
+// ══════════════════════════════
+function openMission(id, q) {
+  const m = MISSIONS[q].find(x=>x.id===id);
+  if (!m) return;
+  S.currentMission = {...m, quarter:q};
+  document.getElementById('mission-tag').textContent = `${TYPE_ICONS[m.type]||''} ${m.type} · ${q} Mission ${m.id}`;
+  document.getElementById('mission-title-big').textContent = m.title;
+  document.getElementById('mission-content-area').innerHTML = buildMissionHTML(m);
+  initInteractions(m);
+  showScreen('screen-mission');
+}
+
+function buildMissionHTML(m) {
+  let h = `<div class="card" style="margin-bottom:14px;">
+    <div style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">📚 ${m.lesson||''}</div>
+    <div class="question-label">📜 Sitwasyon</div>
+    <div class="scenario-box">${m.scenario}</div>
+    <span class="pill">+${m.xp} XP</span>
+  </div>`;
+
+  if (m.interactionType==='reflection') {
+    h += `<div class="card"><div class="question-label">✍️ Iyong Mga Sagot</div>`;
+    (m.questions||[]).forEach((q,i) => {
+      h += `<div style="margin-bottom:14px;">
+        <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px;">${i+1}. ${q}</div>
+        <textarea class="journal-textarea" id="ans-${i}" placeholder="Isulat ang iyong sagot dito…"></textarea>
+      </div>`;
+    });
+    h += `</div>`;
+  }
+
+  if (m.interactionType==='sort') {
+    const d = m.sortData;
+    h += `<div class="card">
+      <div class="question-label">🃏 I-Sort ang mga Card</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">I-drag ang bawat card sa tamang kolumna.</div>
+      <div class="sort-bank" id="sort-bank">
+        ${d.items.map(item=>`<div class="sort-card-item" draggable="true" data-item="${item}" ondragstart="dragStart(event)">${item}</div>`).join('')}
+      </div>
+      <div class="sort-columns">
+        <div><div class="sort-col-label">${d.col1}</div><div class="sort-col" id="col-0" ondragover="dragOver(event)" ondrop="dropCard(event,'${d.col1}')"></div></div>
+        <div><div class="sort-col-label">${d.col2}</div><div class="sort-col" id="col-1" ondragover="dragOver(event)" ondrop="dropCard(event,'${d.col2}')"></div></div>
+      </div>
+      <button class="btn btn-sm btn-outline" onclick="checkSort()">Suriin ang Sagot →</button>
+      <div id="sort-result" style="margin-top:10px;font-size:13px;font-weight:700;"></div>
+    </div>`;
+  }
+
+  if (m.interactionType==='timeline') {
+    const d = m.timelineData;
+    const shuffled = [...d.items].sort(()=>Math.random()-0.5);
+    h += `<div class="card">
+      <div class="question-label">📅 I-Ayos ang Timeline</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">I-drag ang mga pangyayari sa tamang pagkakasunod.</div>
+      <div class="sort-bank" id="timeline-bank">
+        ${shuffled.map(item=>`<div class="sort-card-item" draggable="true" data-item="${item}" ondragstart="dragStart(event)" style="font-size:11px;">${item}</div>`).join('')}
+      </div>
+      <div class="timeline-slots" id="timeline-slots">
+        ${d.correct.map((_,i)=>`<div class="timeline-slot"><div class="timeline-num">${i+1}</div><div class="timeline-drop-zone" id="tslot-${i}" ondragover="dragOver(event)" ondrop="dropTimeline(event,${i})">i-drop dito…</div></div>`).join('')}
+      </div>
+      <button class="btn btn-sm btn-outline" onclick="checkTimeline()">Suriin ang Sagot →</button>
+      <div id="timeline-result" style="margin-top:10px;font-size:13px;font-weight:700;"></div>
+    </div>`;
+  }
+
+  if (m.interactionType==='connect') {
+    const d = m.connectData;
+    h += `<div class="card">
+      <div class="question-label">🔗 I-Connect ang mga Pares</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">I-tap ang isang item sa kaliwa, pagkatapos ang tamang pares sa kanan.</div>
+      <div class="connect-pairs">
+        <div class="connect-col">${d.left.map((item,i)=>`<div class="connect-item" id="left-${i}" onclick="selectLeft(${i})">${item}</div>`).join('')}</div>
+        <div class="connect-col">${d.right.map((item,i)=>`<div class="connect-item" id="right-${i}" onclick="selectRight(${i})">${item}</div>`).join('')}</div>
+      </div>
+      <button class="btn btn-sm btn-outline" onclick="checkConnect()">Suriin ang Sagot →</button>
+      <div id="connect-result" style="margin-top:10px;font-size:13px;font-weight:700;"></div>
+    </div>`;
+  }
+
+  h += `<div style="margin-top:8px;"><button class="btn btn-gold btn-full" onclick="submitMission()">✅ I-Submit ang Mission</button></div>`;
+  return h;
+}
+
+// ══════════════════════════════
+// DRAG AND DROP
+// ══════════════════════════════
+let dragItem = null;
+function dragStart(e) { dragItem = e.target; e.dataTransfer.effectAllowed='move'; }
+function dragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+
+function dropCard(e, colName) {
+  e.preventDefault(); e.currentTarget.classList.remove('drag-over');
+  if (!dragItem) return;
+  const clone = dragItem.cloneNode(true);
+  clone.ondragstart = ev => { dragItem = ev.target; ev.dataTransfer.effectAllowed='move'; };
+  e.currentTarget.appendChild(clone);
+  dragItem.remove(); dragItem = null;
+}
+
+function dropTimeline(e, idx) {
+  e.preventDefault();
+  const zone = document.getElementById('tslot-'+idx);
+  zone.classList.remove('drag-over');
+  if (!dragItem) return;
+  const existing = zone.querySelector('.sort-card-item');
+  if (existing) document.getElementById('timeline-bank').appendChild(existing);
+  zone.innerHTML = '';
+  const clone = dragItem.cloneNode(true);
+  clone.style.cssText = 'margin:0;font-size:11px;';
+  clone.draggable = true;
+  clone.ondragstart = ev => { dragItem = ev.target; ev.dataTransfer.effectAllowed='move'; };
+  zone.appendChild(clone); zone.classList.add('filled');
+  dragItem.remove(); dragItem = null;
+}
+
+function checkSort() {
+  const d = S.currentMission.sortData;
+  let correct=0, total=Object.keys(d.answers).length;
+  ['col-0','col-1'].forEach((colId,ci) => {
+    const colName = ci===0 ? d.col1 : d.col2;
+    document.getElementById(colId).querySelectorAll('.sort-card-item').forEach(el => {
+      const ok = d.answers[el.dataset.item]===colName;
+      el.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
+      el.style.background = ok ? 'rgba(39,174,96,0.1)' : 'rgba(192,57,43,0.1)';
+      if (ok) correct++;
+    });
+  });
+  const r = document.getElementById('sort-result');
+  r.style.color = correct===total ? 'var(--green)' : 'var(--gold)';
+  r.textContent = correct===total ? `✅ Tama lahat! ${correct}/${total}` : `${correct}/${total} tama — subukan muli!`;
+}
+
+function checkTimeline() {
+  const correct = S.currentMission.timelineData.correct;
+  let score=0;
+  correct.forEach((c,i) => {
+    const zone = document.getElementById('tslot-'+i);
+    const item = zone.querySelector('.sort-card-item');
+    const ok = item && item.dataset.item===c;
+    zone.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
+    if (ok) score++;
+  });
+  const r = document.getElementById('timeline-result');
+  r.style.color = score===correct.length ? 'var(--green)' : 'var(--gold)';
+  r.textContent = score===correct.length ? '✅ Perpekto! Tamang pagkakasunod!' : `${score}/${correct.length} tama — ayusin pa!`;
+}
+
+let selectedLeft=null, connectMatches={};
+function selectLeft(i) {
+  if (document.getElementById('left-'+i).classList.contains('matched')) return;
+  document.querySelectorAll('[id^="left-"]').forEach(el=>el.classList.remove('selected'));
+  document.getElementById('left-'+i).classList.add('selected');
+  selectedLeft=i;
+}
+function selectRight(i) {
+  if (selectedLeft===null) { showToast('Pumili muna sa kaliwa'); return; }
+  if (document.getElementById('right-'+i).classList.contains('matched')) return;
+  connectMatches[selectedLeft]=i;
+  document.getElementById('left-'+selectedLeft).classList.replace('selected','matched');
+  document.getElementById('right-'+i).classList.add('matched');
+  selectedLeft=null;
+}
+function checkConnect() {
+  const pairs = S.currentMission.connectData.pairs;
+  let correct=0;
+  Object.entries(connectMatches).forEach(([l,r]) => {
+    const ok = pairs[l]==r;
+    document.getElementById('left-'+l).style.borderColor = ok?'var(--green)':'var(--red)';
+    document.getElementById('right-'+r).style.borderColor = ok?'var(--green)':'var(--red)';
+    if (ok) correct++;
+  });
+  const r = document.getElementById('connect-result');
+  r.style.color = correct===Object.keys(pairs).length ? 'var(--green)' : 'var(--gold)';
+  r.textContent = correct===Object.keys(pairs).length ? '✅ Tama lahat ang mga pares!' : `${correct}/${Object.keys(pairs).length} tama`;
+}
+function initInteractions() { selectedLeft=null; connectMatches={}; dragItem=null; }
+
+// ══════════════════════════════
+// SUBMIT
+// ══════════════════════════════
+function submitMission() {
+
+function renderJournal() {
+  const student = getStudentData();
+  const entries = student.journalEntries||[];
+  const el = document.getElementById('journal-list');
+  if (entries.length===0) {
+    el.innerHTML='<div class="empty-state"><div class="big">📖</div>Wala pang naka-save na entry. Kumpletuhin ang isang mission!</div>';
+    return;
+  }
+  el.innerHTML = entries.map(e=>`
+    <div class="journal-entry">
+      <div class="journal-entry-title">${e.missionTitle}</div>
+      ${(e.answers||[]).filter(a=>a.trim()).map((a,i)=>`<div class="journal-entry-text" style="margin-bottom:6px;"><strong style="color:var(--gold-dark);">Tanong ${i+1}:</strong> ${a}</div>`).join('')}
+      <div class="journal-entry-meta">✅ Nakumpleto · ${e.quarter} Mission ${e.id} · +${e.xp} XP</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════
+// PROFILE
+// ══════════════════════════════
+function updateProfile() {
+  const student = getStudentData();
+  const xp = student.xp||50;
+  document.getElementById('profile-xp').textContent = xp + ' XP';
+  document.getElementById('profile-xp-bar').style.width = Math.min(100,(xp/2500)*100)+'%';
+  document.getElementById('missions-count').textContent = (student.missionsCompleted||[]).length;
+  document.getElementById('level-display').textContent = Math.floor(xp/500)+1;
+  const thresholds=[500,1000,1500,2000,2500];
+  let earned=0;
+  thresholds.forEach((t,i)=>{
+    const b=document.getElementById('badge-'+(i+1));
+    if(xp>=t){b.className='badge-icon earned';earned++;}
+    else{b.className='badge-icon locked';}
+  });
+  document.getElementById('badges-count').textContent=earned;
+}
+
+// ══════════════════════════════
+// TOAST
+// ══════════════════════════════
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// Init
+renderMissionGrid('Q1');
+</script>
+</body>
+</html>
+</script>
+</body>
+</html>
